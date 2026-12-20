@@ -10,6 +10,8 @@ import {files,source,csp} from './public-files.mjs';
 import {mailbox,sendReminders} from './mail.mjs';
 import {pixGateway} from './pix.mjs';
 import {academy} from './academy.mjs';
+import {verifyBackup} from './recovery.mjs';
+import {renameSync} from 'node:fs';
 
 if(existsSync('.env'))process.loadEnvFile();
 const folder=process.env.FM_DATA||join(process.env.LOCALAPPDATA||homedir(),'FluentMinds');
@@ -20,10 +22,10 @@ const port=Number(process.env.PORT||3874);
 const origin=process.env.FM_ORIGIN||`http://127.0.0.1:${port}`;
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain; charset=utf-8','.mp4':'video/mp4','.pdf':'application/pdf','.webmanifest':'application/manifest+json'};
 types['.mp3']='audio/mpeg';
-const queue=new Map();
-const api=backend(db,{origin,secret,mail:mailbox().mail?(address,...args)=>{
-  const box=mailbox();box.mail(address,...args);queue.set(address,box);
-}:null});
+types['.json']='application/json';
+import {AsyncLocalStorage} from 'node:async_hooks';
+const delivery=new AsyncLocalStorage();
+const api=backend(db,{origin,secret,mail:mailbox().mail?(...args)=>delivery.getStore().mail(...args):null});
 const billing=academy(db),gateway=pixGateway(db);
 let settling=false;
 async function settle(){
@@ -36,7 +38,9 @@ async function daily(){
   billing.renew();
   const path=join(folder,'backup-'+new Date().toISOString().slice(0,10)+'.sqlite');
   if(existsSync(path))return;
-  await backup(db,path);
+  await backup(db,path+'.tmp');
+  verifyBackup(path+'.tmp');
+  renameSync(path+'.tmp',path);
   await sendReminders(db,origin);
   for(const name of readdirSync(folder).filter(f=>/^backup-\d{4}-\d\d-\d\d\.sqlite$/.test(f)).sort().slice(0,-7))
     unlinkSync(join(folder,name));
@@ -68,10 +72,10 @@ const server=createServer(async(req,res)=>{
     }
     let body='';
     req.setEncoding('utf8');
-    for await(const chunk of req){body+=chunk;if(body.length>32768)throw new Error('Dados muito longos.',{cause:'input'});}
-    const result=await api(req.url.slice(5),JSON.parse(body),req,res);
-    const pending=[...queue.values()];queue.clear();
-    for(const box of pending)await box.deliver();
+    for await(const chunk of req){body+=chunk;if(body.length>(req.url==='/api/speech'?660000:32768))throw new Error('Dados muito longos.',{cause:'input'});}
+    const box=mailbox();
+    const result=await delivery.run(box,()=>api(req.url.slice(5),JSON.parse(body),req,res));
+    await box.deliver();
     res.end(JSON.stringify(result));
   }catch(e){
     res.statusCode=e.cause==='input'?400:500;

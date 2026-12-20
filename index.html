@@ -30,12 +30,15 @@
   <link rel="stylesheet" href="academy.css">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="plus.css">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#171b40">
   <script defer src="assets/perfil.js"></script>
   <script defer src="assets/escola.js"></script>
   <script defer src="assets/clips.js"></script>
   <script defer src="assets/audio.js"></script>
+  <script defer src="assets/catalog.js"></script>
+  <script defer src="plus.js"></script>
   <script defer src="site.js"></script>
   <script defer src="school.js"></script>
   <script defer src="qrcode.js"></script>
@@ -54,7 +57,7 @@
         "@type": "EducationalOrganization",
         "name": "Fluent Minds",
         "description": "Escola de inglês online com aulas ao vivo e personalizadas do professor Luis, para conversação, viagens e carreira.",
-        "telephone": "+55 61 9210-3874",
+        "telephone": "+55 61 99210-3874",
         "areaServed": { "@type": "Country", "name": "Brasil" },
         "availableLanguage": ["pt-BR", "en"],
         "priceRange": "R$ 60 a R$ 180 por mês",
@@ -243,9 +246,21 @@
         </div>
       </div>
     </section>
+    <section class="block" id="objetivos">
+      <small>Inglês por objetivo</small><h2>Onde você quer <em>usar seu inglês?</em></h2>
+      <div class="topics">
+        <a href="viagens.html"><small>01 · Viagens</small><strong>Do aeroporto ao hotel</strong><span>Resolver imprevistos ↗</span></a>
+        <a href="carreira.html"><small>02 · Entrevistas</small><strong>Sua experiência em inglês</strong><span>Apresentar resultados ↗</span></a>
+        <a href="tecnologia.html"><small>03 · Tecnologia</small><strong>Inglês para equipes de TI</strong><span>Explicar um problema ↗</span></a>
+        <a href="negocios.html"><small>04 · Negócios</small><strong>Reuniões e negociações</strong><span>Combinar prazos ↗</span></a>
+      </div><a class="blog-link" href="blog.html">Blog do Oliver · Dicas para estudar →</a>
+    </section>
     <section class="block" id="planos">
       <small>Planos e mensalidades</small><h2>Escolha seu <em>ritmo de estudo.</em></h2>
       <p>Cada aula custa R$ 15. A mensalidade cobre quatro semanas de aulas.</p>
+      <div id="plan-picker" role="group" aria-label="Comparar frequência de aulas">
+        <button data-plan="4">1 por semana</button><button data-plan="8">2 por semana</button><button data-plan="12">3 por semana</button>
+      </div><p id="plan-advice" aria-live="polite"></p>
       <div class="steps plans">
         <article>
           <h3>1 aula por semana</h3>
@@ -289,7 +304,7 @@
       <div id="reviews"></div>
     </section>
     <section id="duvidas" class="block">
-      <div><small>Dúvidas</small><h2>Perguntas <em>frequentes.</em></h2><p>Não encontrou sua resposta?</p><a href="https://wa.me/556192103874?text=Ol%C3%A1%2C%20Luis!%20Tenho%20uma%20d%C3%BAvida%20sobre%20as%20aulas%20de%20ingl%C3%AAs." target="_blank" rel="noopener">Pergunte ao Luis <svg><use href="#rise"/></svg></a></div>
+      <div><small>Dúvidas</small><h2>Perguntas <em>frequentes.</em></h2><p>Não encontrou sua resposta?</p><a href="https://wa.me/5561992103874?text=Ol%C3%A1%2C%20Luis!%20Tenho%20uma%20d%C3%BAvida%20sobre%20as%20aulas%20de%20ingl%C3%AAs." target="_blank" rel="noopener">Pergunte ao Luis <svg><use href="#rise"/></svg></a></div>
       <div>
       <details><summary>Posso começar do zero?</summary><p>Sim. Começamos com palavras e frases curtas, com apoio em português sempre que precisar.</p></details>
       <details><summary>Como funciona a aula experimental?</summary><p>Você conversa sobre seus objetivos, experimenta uma atividade de inglês e recebe uma sugestão de próximos passos para o seu nível.</p></details>
@@ -311,9 +326,9 @@
     <div><a class="logo" href="#inicio"><img src="Image/fluent.svg" alt="" width="48" height="48">Fluent<span>Minds</span></a><p>Inglês online com o professor Luis.</p><small class="copyright">© <span id="year">2026</span> Fluent Minds</small></div>
     <div><strong>Aulas</strong><a href="aulas.html">Aula demonstrativa</a><a href="teste.html">Teste de nível</a><a href="#niveis">Materiais A1–C2</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></div>
     <div><strong>Plataforma</strong><a href="#plataforma">Ver demonstração</a><button class="account">Área do aluno</button><button id="review">Avaliar minha aula</button><button id="admin">Painel do professor</button><button id="verify">Validar certificado</button><button hidden id="install">Instalar app</button></div>
-    <div><strong>Contato</strong><a class="prices" href="#contato">WhatsApp · (61) 9210-3874</a><button id="legal">Termos e privacidade</button></div>
+    <div><strong>Contato</strong><a class="prices" href="#contato">WhatsApp · (61) 99210-3874</a><button id="legal">Termos e privacidade</button></div>
   </footer>
-  <a class="whatsapp" href="https://wa.me/556192103874?text=Ol%C3%A1%2C%20Luis!%20Vim%20pelo%20site%20da%20Fluent%20Minds%20e%20quero%20saber%20mais%20sobre%20as%20aulas." target="_blank" rel="noopener" aria-label="Conversar com Luis pelo WhatsApp"><svg viewBox="0 0 24 24"><path d="M3.6 17A10 10 0 1 1 7 20.7L2 22Z"/><path stroke="none" fill="currentColor" d="M7 6q1-.5 1.5.5l1.2 2.8-1.1 1.6q1.3 3 4.6 4l1.4-1.8 3.2 1.6q.4 2.9-3 3.1Q7 16 6 9q0-2 1-3"/></svg></a>
+  <a class="whatsapp" href="https://wa.me/5561992103874?text=Ol%C3%A1%2C%20Luis!%20Vim%20pelo%20site%20da%20Fluent%20Minds%20e%20quero%20saber%20mais%20sobre%20as%20aulas." target="_blank" rel="noopener" aria-label="Conversar com Luis pelo WhatsApp"><svg viewBox="0 0 24 24"><path d="M3.6 17A10 10 0 1 1 7 20.7L2 22Z"/><path stroke="none" fill="currentColor" d="M7 6q1-.5 1.5.5l1.2 2.8-1.1 1.6q1.3 3 4.6 4l1.4-1.8 3.2 1.6q.4 2.9-3 3.1Q7 16 6 9q0-2 1-3"/></svg></a>
   <dialog id="lesson" aria-labelledby="title">
     <button class="close" aria-label="Fechar">×</button><small>Aula simulada</small>
     <h2 id="title" tabindex="-1"></h2>
@@ -337,8 +352,8 @@
     <h3>Uso do site</h3><p>Use uma conta individual e compartilhe apenas conteúdo autorizado. Para alunos menores de idade, o responsável deve acompanhar o cadastro e a contratação. Os materiais são para estudo pessoal. Certificados atestam participação, não proficiência.</p>
     <h3>Dados e finalidades</h3><p>Usamos nome, e-mail, senha protegida, telefone, atividades, mensagens, notas e registros financeiros para autenticar, oferecer aulas, responder solicitações e gerenciar pagamentos. O professor tem acesso aos registros escolares. Depoimentos são publicados mediante autorização. O ranking usa um identificador; quem tiver o código do certificado pode consultar nome e data de emissão.</p>
     <p>Quando o Pix integrado está ativo, enviamos ao Mercado Pago o e-mail do pagador, a referência, o vencimento e o valor da mensalidade para gerar e confirmar o Pix.</p>
-    <p>Um cookie mantém a sessão. O navegador salva preferências e arquivos do app. A gravação de voz fica na memória do dispositivo, mas o serviço de reconhecimento do navegador pode processar áudio externamente. A IA opcional baixa arquivos de modelo e processa os textos no dispositivo. Evite compartilhar dados sensíveis.</p>
-    <h3>Serviços e direitos</h3><p>O Netlify hospeda o site. Conforme a configuração da escola, o processamento e as cópias de segurança usam o próprio Netlify ou os serviços Render e Neon. Provedores de e-mail, Google Meet e WhatsApp processam os dados necessários aos respectivos recursos, inclusive fora do Brasil. Os dados são mantidos enquanto necessários às aulas, ao atendimento e às obrigações legais. Solicite acesso, correção, exclusão ou retirada de consentimento à Fluent Minds pelo <a href="https://wa.me/556192103874">WhatsApp do Luis</a>.</p>
+    <p>Um cookie mantém a sessão. O navegador salva preferências, arquivos e respostas pendentes de sincronização. Registramos contagens de visitas, cadastros, reservas e erros. A gravação de voz fica no dispositivo, exceto quando você solicita reconhecimento pelo navegador ou análise de fonemas pelo Azure Speech. Nesse último caso guardamos notas e o termo para revisão. A IA opcional processa textos no dispositivo. O login opcional do Google usa nome, e-mail e identificador da conta. Notificações usam a assinatura do navegador.</p>
+    <h3>Serviços e direitos</h3><p>O Netlify hospeda o site. Conforme a configuração da escola, o processamento e as cópias de segurança usam o próprio Netlify ou os serviços Render e Neon. Provedores de e-mail, Google Meet e WhatsApp processam os dados necessários aos respectivos recursos, inclusive fora do Brasil. Os dados são mantidos enquanto necessários às aulas, ao atendimento e às obrigações legais. Solicite acesso, correção, exclusão ou retirada de consentimento à Fluent Minds pelo <a href="https://wa.me/5561992103874">WhatsApp do Luis</a>.</p>
   </dialog>
 </body>
 </html>

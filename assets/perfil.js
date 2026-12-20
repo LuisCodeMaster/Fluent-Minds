@@ -22,8 +22,8 @@ window.PERFIL = {
 
   /* Contato */
   email: "fernanandoluis12605@gmail.com",
-  whatsappExibicao: "(61) 9210-3874",
-  whatsappNumero: "556192103874",
+  whatsappExibicao: "(61) 99210-3874",
+  whatsappNumero: "5561992103874",
 
   /* Redes sociais (cole os links completos dos seus perfis) */
   instagram: "",

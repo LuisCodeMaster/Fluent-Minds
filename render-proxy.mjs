@@ -16,11 +16,11 @@ export async function forwardRequest(request,context){
     return Response.json({error:'Origem inválida.'},{status:403});
   }
   const body=await request.text();
-  if(body.length>32768)return Response.json({error:'Dados muito longos.'},{status:400});
+  if(body.length>(action==='speech'?660000:32768))return Response.json({error:'Dados muito longos.'},{status:400});
   try{
     const result=await callRender('/api/'+action,{
       origin,cookie:request.headers.get('cookie')?.match(/(?:^|; )(fm=[a-f0-9]{64})/)?.[1]||'',
-      'x-fm-ip':context.ip||'unknown'
+      'x-fm-ip':context.ip||'unknown','user-agent':request.headers.get('user-agent')||''
     },body);
     if(!result.headers.get('content-type')?.includes('application/json'))throw new Error('Resposta inválida.');
     const headers=new Headers({'Content-Type':'application/json','Cache-Control':'no-store'});

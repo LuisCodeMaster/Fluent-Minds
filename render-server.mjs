@@ -29,10 +29,10 @@ export function renderServer(store,{origin,key}){
       req.setEncoding('utf8');
       for await(const chunk of req){
         body+=chunk;
-        if(body.length>32768)return reply(413,{error:'Dados muito longos.'});
+        if(body.length>(action[1]==='speech'?660000:32768))return reply(413,{error:'Dados muito longos.'});
       }
       const request=new Request(origin+req.url,{method:'POST',body,
-        headers:{origin,'content-type':'application/json',cookie:req.headers.cookie||''}});
+        headers:{origin,'content-type':'application/json',cookie:req.headers.cookie||'','user-agent':req.headers['user-agent']||''}});
       const result=await processRequest(request,{params:{action},ip:req.headers['x-fm-ip']||req.socket.remoteAddress},store);
       res.writeHead(result.status,Object.fromEntries(result.headers));
       res.end(await result.text());

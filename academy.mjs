@@ -64,6 +64,9 @@ export function academy(db) {
     CREATE TABLE IF NOT EXISTS wardrobe(user INTEGER PRIMARY KEY,style INTEGER);
     CREATE TABLE IF NOT EXISTS payments(bill INTEGER PRIMARY KEY,day TEXT);
     CREATE TABLE IF NOT EXISTS renewals(user INTEGER PRIMARY KEY,due TEXT);
+    CREATE TABLE IF NOT EXISTS journals(lesson INTEGER PRIMARY KEY,topic TEXT,plan TEXT);
+    CREATE TABLE IF NOT EXISTS assessments(user INTEGER,exam INTEGER,best INTEGER,PRIMARY KEY(user,exam));
+    CREATE TABLE IF NOT EXISTS speechLog(user INTEGER,day TEXT,accuracy REAL,fluency REAL,word TEXT);
     CREATE TABLE IF NOT EXISTS pixOrders(bill INTEGER PRIMARY KEY,ref TEXT UNIQUE,provider TEXT UNIQUE,code TEXT,expires INTEGER);
     CREATE INDEX IF NOT EXISTS request_time ON requests(slot);
   `);
@@ -164,7 +167,7 @@ export function academy(db) {
   }
   const info=()=>query('SELECT * FROM paymentInfo WHERE id=1').get();
   const tasks=id=>query('SELECT * FROM homework WHERE user=? ORDER BY id DESC').all(id);
-  const lessons=id=>query('SELECT * FROM classes WHERE user=? ORDER BY slot DESC').all(id);
+  const lessons=id=>query('SELECT c.*,j.topic,j.plan FROM classes c LEFT JOIN journals j ON j.lesson=c.id WHERE user=? ORDER BY slot DESC').all(id);
   // Mensalidade em centavos para quatro semanas de aulas.
   const plans=[1,2,3].map(weekly=>({weekly,lessons:weekly*4,cents:weekly*6000}));
   function enrollment(id){
@@ -210,9 +213,12 @@ export function academy(db) {
       resources:query('SELECT * FROM resources ORDER BY id DESC').all(),
       automaticPix:!!process.env.MP_ACCESS_TOKEN,renewals:query('SELECT * FROM renewals').all(),
       students:query('SELECT id,name,email,progress FROM students ORDER BY name').all().map(s=>({
-        ...s,progress:JSON.parse(s.progress),...score(s.id),plan:enrollment(s.id),tasks:tasks(s.id)
+        ...s,progress:JSON.parse(s.progress),...score(s.id),plan:enrollment(s.id),tasks:tasks(s.id),
+        scores:query('SELECT exam,best FROM assessments WHERE user=? ORDER BY exam').all(s.id),
+        errors:query('SELECT step,mistakes FROM attempts WHERE user=? AND mistakes>0 ORDER BY review DESC,mistakes DESC LIMIT 5').all(s.id).map(e=>({...e,title:activities[e.step]?.title})),
+        speech:query('SELECT day,accuracy,fluency,word FROM speechLog WHERE user=? ORDER BY rowid DESC LIMIT 10').all(s.id)
       })),
-      classes:query('SELECT * FROM classes ORDER BY slot').all(),
+      classes:query('SELECT c.*,j.topic,j.plan FROM classes c LEFT JOIN journals j ON j.lesson=c.id ORDER BY slot').all(),
       requests:query('SELECT * FROM requests ORDER BY slot').all(),
       openings:openings(),
       bills:query('SELECT * FROM billing ORDER BY paid,due').all(),
@@ -255,7 +261,7 @@ export function academy(db) {
       check(item,'Aula indisponível.');
       const correct=normalize(field(data.answer,300))===normalize(item.solution);
       return {correct,earned:correct&&reward(user,'extra'+item.id,15)?15:0,state:learner(user)};
-    }else if(op==='voice') reward(user,'voice'+number(data.scene,0,2),15);
+    }else if(op==='voice') reward(user,'voice'+number(data.scene,0,62),15);
     else if(op==='avatar') query('INSERT OR REPLACE INTO portraits VALUES(?,?)').run(user,number(data.avatar,0,7));
     else if(op==='submit') {
       const id=number(data.id,1,1e9);

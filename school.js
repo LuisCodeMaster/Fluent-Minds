@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const panel = $('#panel');
 const content = $('#content');
 const notice = $('#notice');
-const online = location.protocol !== 'file:';
+const online = !staticSchool;
 const localHelp = 'Para usar o banco de dados, abra “Abrir site.cmd” na pasta FluentMinds e use o site que abrir no navegador.';
 let student;
 let teacherReady=false, mailEnabled=false;
@@ -79,7 +79,9 @@ function renderReviews(reviews) {
   }
 }
 const ready=online ? api('start').then(data=>{
+  services.google=data.google;services.speech=data.speech;services.push=data.push;
   student=data.student;
+  if(student)syncPending().catch(()=>{});
   teacherReady=data.teacher;
   mailEnabled=data.mail;
   renderReviews(data.reviews);
@@ -250,7 +252,7 @@ function booking(preferredSlot) {
   if(modal.open) modal.close();
   const whatsapp=contact+encodeURIComponent('Olá, Luis! Quais horários estão disponíveis para uma aula experimental?');
   const help=`<a class="link" target="_blank" rel="noopener" href="${whatsapp}">Consultar outros horários pelo WhatsApp</a>`;
-  if(!online)return view('Aula experimental',`<p>A agenda ao vivo está disponível no site online.</p>${help}`);
+  if(!online)return view('Aula experimental',`<p>Combine o dia e o horário da aula diretamente com o Luis.</p><a class="button" target="_blank" rel="noopener" href="${whatsapp}">Agendar pelo WhatsApp</a>`);
   view('Aula experimental',`
     <div class="live-calendar"><div class="availability-bar"><strong>Horário de Brasília</strong>
       <button class="link" id="reload-slots">Atualizar</button></div>
@@ -334,6 +336,7 @@ function booking(preferredSlot) {
       const when=`${dateTime(reservation.slot)} (Brasília) · ${reservation.minutes} min`;
       view('Aula confirmada!',`<p><strong>${when}</strong></p><p>Seu horário está reservado. Combine o acesso ao Google Meet com o Luis pelo WhatsApp.</p><a class="button" target="_blank" rel="noopener">Falar com o Luis</a>`);
       $('#content a').href=contact+encodeURIComponent(`Olá, Luis! Sou ${data.name}. Reservei uma aula experimental para ${when}. Como acesso a sala?`);
+      calendarLink(content,reservation);
     }catch(error){
       if(!host.isConnected||!panel.open)return;
       notice.textContent=error.message;
@@ -353,6 +356,7 @@ document.querySelectorAll('.book').forEach(link=>link.onclick=event=>{
   booking();
 });
 function login(register=false,after=dashboard) {
+  if(location.hostname.endsWith('.github.io'))return studyLab();
   if(!online) return view('Área do aluno',`<p>${localHelp}</p>`);
   view(register?'Criar conta':'Área do aluno',`<form>
     ${register?nameField:''}
@@ -363,22 +367,26 @@ function login(register=false,after=dashboard) {
   </form>`);
   if(register)$('#registration-terms').onclick=()=>$('#information').showModal();
   form(async data=>{
-    const result=await api(register?'register':'login',data);
+    const result=await api(register?'register':'login',{...data,ref:localStorage.fmReferral});
     if(result.pending){
       view('Confira seu e-mail','<p>Enviamos um link válido por 30 minutos. Entre novamente para solicitar outro envio.</p>');
       addButton(content,'Voltar',()=>login(false,after));
       return;
     }
     student=result;
+    syncPending().catch(()=>{});
     after();
   });
   addButton(content,register?'Já tenho conta':'Criar uma conta gratuita',()=>login(!register,after),'link');
   if(!register)addButton(content,'Esqueci minha senha',()=>passwordHelp(false),'link');
+  if(services.google&&!register)addButton(content,'Continuar com Google',googleLogin,'link');
 }
 async function logout() {
   try {
     await api('logout');
+    localStorage.removeItem('fmOfflineUser');
     student=null;
+    club=null;
     learning=null;
     schoolData=null;
     office=null;
@@ -514,6 +522,8 @@ function dashboard() {
   }
   $('#share').onclick=review;
   $('#signout').onclick=logout;
+  addButton($('.account-actions'),'Dispositivos e segurança',securityView,'link');
+  addButton($('.account-actions'),'Indicar um amigo',referralView,'link');
 }
 document.querySelectorAll('.account').forEach(button=>button.onclick=async()=>{await ready;dashboard();});
 function review() {
@@ -533,6 +543,7 @@ function review() {
 $('#review').onclick=async()=>{await ready;review();};
 function teacherPanel(data) {
   student=null;
+  localStorage.removeItem('fmOfflineUser');
   const dayLabel=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Sao_Paulo'}).format(new Date());
   const todayCount=data.scheduled.length+data.requests.filter(r=>r.confirmed&&r.slot.slice(0,10)===dateBR()).length;
   view('Painel do professor',`<div id="quick-links-teacher"></div>
@@ -552,6 +563,7 @@ function teacherPanel(data) {
     <div class="account-actions" id="faculty-actions"></div>`);
   panel.classList.add('teacher-home');
   $('#billing-link').onclick=()=>openStaff('finance');
+  insights(data);
   $('#open-slots').onclick=$('#day-view').onclick=()=>{selectedDay=dateBR();openStaff('calendar');};
   const requestsHost=$('#requests');
   watchAgenda(panel,requestsHost,async()=>{
@@ -614,4 +626,5 @@ function teacherPanel(data) {
     try {teacherPanel(await api('admin'));} catch(error) {notice.textContent=error.message;}
   },'link');
   addButton($('#faculty-actions'),'Sair da conta',logout,'link');
+  addButton($('#faculty-actions'),'Segurança e histórico',securityView,'link');
 }

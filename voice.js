@@ -25,6 +25,7 @@ function previewScene(index){
 }
 scenes.forEach((s,i)=>addButton($('#scenes'),s.name,()=>previewScene(i),''));
 previewScene(0);
+scenes.push(...fmCourse.catalog.map(({level,title,dialogs})=>({name:`${level} · ${title}`,turns:dialogs})));
 $('#try-voice').onclick=async()=>{
   await ready;
   if(student) {
@@ -58,7 +59,7 @@ function compareWords(expected,spoken){
     <p>${result.some(w=>w.includes('<mark>'))?'Ouça novamente e repita as palavras destacadas.':'Compare o ritmo da sua gravação com o exemplo.'}</p>`;
 }
 function voicePage(index,turn=0){
-  screen('Conversação',student?clubTabs:{},'voice',clubPage);
+  screen('Conversação',student&&club&&learning?clubTabs:{},'voice',clubPage);
   const scene=scenes[index];
   const [line,answer]=scene.turns[turn];
   workspace.innerHTML=`<div id="voice-scenes"></div><div class="box voice">
@@ -70,7 +71,8 @@ function voicePage(index,turn=0){
     <button class="minor" id="recognize">Comparar minha fala</button>
     <audio controls hidden></audio><div id="speech-status" role="status"></div>
     <p>Grave para se ouvir. Para comparar, fale novamente: o navegador pode enviar áudio ao serviço de reconhecimento. A comparação verifica palavras, não fonemas. A escola não armazena o áudio.</p></div>`;
-  scenes.forEach((s,i)=>act($('#voice-scenes'),s.name,()=>voicePage(i),'minor').setAttribute('aria-pressed',i===index));
+  $('#voice-scenes').innerHTML=`<label>Cenário<select>${scenes.map((s,i)=>`<option value="${i}" ${index===i?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
+  $('#voice-scenes select').onchange=e=>voicePage(+e.target.value);
   fmVoice.settings($('.box.voice'));
   $('#prompt-audio').onclick=e=>speak(line,e.currentTarget);
   $('#sample').onclick=e=>speak(answer,e.currentTarget);
@@ -117,6 +119,10 @@ function voicePage(index,turn=0){
         record.textContent='Gravar de novo';
         compare.disabled=false;
         status.textContent='Use o player para ouvir sua gravação.';
+        if(services.speech&&student){
+          const sample=new Blob(chunks,{type:recorder.mimeType});
+          act(status,'Enviar a gravação ao Azure para analisar fonemas (EUA)',()=>analyzeVoice(sample,answer,status),'minor');
+        }
       };
       recorder.start();
       record.textContent='Parar gravação';
@@ -145,10 +151,10 @@ function voicePage(index,turn=0){
   const last=turn===scene.turns.length-1;
   act(workspace,last?'Concluir conversa':'Próxima fala →',async()=>{
     if(!last) return voicePage(index,turn+1);
-    const earned=student && !club.voices.includes('voice'+index);
+    const earned=student && !club?.voices.includes('voice'+index);
     if(student)updateClub(await academyApi('voice',{scene:index}));
     if(!studio.open || !record.isConnected)return;
-    screen('Conversa concluída',student?clubTabs:{},'voice',clubPage);
+    screen('Conversa concluída',student&&learning?clubTabs:{},'voice',clubPage);
     workspace.innerHTML=`<div class="feature"><h3>${scene.name} ${earned?'+15 XP':''}</h3><p>Agora tente responder com suas próprias palavras.</p></div>`;
     act(workspace,'Próximo cenário',()=>voicePage((index+1)%scenes.length));
     celebrate(studio);

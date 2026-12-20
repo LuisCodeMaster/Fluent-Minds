@@ -68,7 +68,11 @@ function studentDetail(s){
       <p>Present Perfect: ${'perfect' in p?p.perfect+'/5':'pendente'}</p>
       <p>Trilha: ${s.steps.length}/${s.total} · ${s.review.length} para revisar</p>
       ${typesOfPractice.map((label,i)=>`<p>${label}: ${s.finished.filter(n=>n%3===i).length}/60</p>`).join('')}
-      <p>Conversas: ${s.voices.length}/3 · Presenças: ${history.filter(c=>c.attendance==='Presente').length}/${history.length}</p></div></div>
+      <p>Conversas: ${s.voices.length}/${scenes.length} · Presenças: ${history.filter(c=>c.attendance==='Presente').length}/${history.length}</p></div></div>
+    <div class="box"><h3>Foco da próxima aula</h3>${s.errors.map(e=>`<p>${esc(e.title)} · ${typesOfPractice[e.step%3]} · ${e.mistakes} erro(s)</p>`).join('')||'Nenhum erro registrado na trilha.'}
+    ${s.scores.length?`<details><summary>Provas e simulados · ${s.scores.length} de 72</summary>
+      ${s.scores.map(r=>`<p>${esc(examName(r.exam))} · ${r.best}/${r.exam<60?3:15} ${r.best<(r.exam<60?3:12)?'· Revisar':''}</p>`).join('')}</details>`:''}
+    ${speechHistory(s.speech)}${classes.filter(c=>c.topic||c.plan).map(journalMarkup).join('')}</div>
     <div class="box"><h3>Escrita básica</h3>${tasks.map((prompt,i)=>`<p><strong>${esc(prompt)}</strong><br>${esc(p['task'+i]||'Pendente')}</p>`).join('')}</div>`;
   if(plan) act($('#workspace .box'),plan.active?'Suspender matrícula':'Ativar matrícula',async()=>{
     if(plan.active&&!confirm('Suspender esta matrícula?'))return;
@@ -166,7 +170,9 @@ function calendar(){
     card.innerHTML=`<small>${row.trial?'Experimental · '+(row.confirmed?'Confirmada':'Solicitada'):row.attendance}</small>
       <h3>${row.slot.slice(11)} · ${row.minutes} min · ${esc(name)}</h3>
       ${reminder(phone,`Olá, ${name}! Aqui é o Luis da Fluent Minds. ${row.trial&&row.confirmed?'Sua aula experimental está confirmada para '+dateTime(row.slot)+' (Brasília).':'Podemos confirmar a aula de '+dateTime(row.slot)+' (Brasília)?'}`)}`;
+    calendarLink(card,row);
     if(!row.trial){
+      act(card,'Conteúdo e plano de estudo',()=>journalForm(row),'minor');
       act(card,'Google Meet',()=>meetRoom(row),'minor');
       for(const status of ['Presente','Faltou','Agendada']){
         if(status!==row.attendance)act(card,status==='Agendada'?'Limpar presença':status,()=>manage('attendance',{id:row.id,status},'calendar'),'minor');

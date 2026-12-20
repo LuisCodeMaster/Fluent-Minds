@@ -1,3 +1,4 @@
+import {sendPush} from './services.mjs';
 export function mailbox(){
   const {SMTP_USER:user,SMTP_PASS:pass,SMTP_HOST:host='smtp.gmail.com',SMTP_PORT:port='465'}=process.env;
   const queue=[];
@@ -14,6 +15,7 @@ export function mailbox(){
 }
 
 export async function sendReminders(db,origin){
+  await sendPush(db);
   const box=mailbox();
   if(!box.mail||!db.prepare("SELECT 1 FROM sqlite_master WHERE name='reminders'").get())return;
   const tomorrow=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(Date.now()+86400000);

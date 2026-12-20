@@ -2,12 +2,17 @@
   "name":"Fluent Minds · Inglês com Luis",
   "short_name":"Fluent Minds",
   "lang":"pt-BR",
-  "start_url":"/",
+  "id":"./",
+  "scope":"./",
+  "start_url":"./",
+  "description":"Inglês com o professor Luis e o Oliver: trilhas, atividades e conversação.",
+  "categories":["education"],
+  "shortcuts":[{"name":"Teste de nível","url":"./teste.html"},{"name":"Aula aberta","url":"./aulas.html"}],
   "display":"standalone",
   "background_color":"#f9faff",
   "theme_color":"#171b40",
   "icons":[
-    {"src":"/media/icon.png","sizes":"512x512","type":"image/png"},
-    {"src":"/Image/oliver.svg","sizes":"any","type":"image/svg+xml"}
+    {"src":"media/icon.png","sizes":"512x512","type":"image/png"},
+    {"src":"Image/oliver.svg","sizes":"any","type":"image/svg+xml"}
   ]
 }

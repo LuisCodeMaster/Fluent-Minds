@@ -109,6 +109,7 @@ $('#admin').onclick=async()=>{
       ${emailInput}${passwordInput}<button class="button" type="submit">${teacherReady?'Entrar':'Criar conta permanente'}</button></form>`);
     form(async data=>{
       const result=await api(teacherReady?'admin':'createTeacher',data);
+      if(result.second)return view('Confirme seu acesso','<p>Abra o link enviado ao e-mail do professor em até 10 minutos.</p>');
       teacherReady=true;
       teacherPanel(result);
     });
@@ -116,6 +117,7 @@ $('#admin').onclick=async()=>{
   }catch(error){view('Painel do professor',`<p>${esc(error.message)}</p>`);}
 };
 async function linkAction(){
+  if(await googleReturn())return;
   const route=location.hash;
   if(['#agendar','#aluno','#privacidade','#treino'].includes(route)){
     const slot=new URLSearchParams(location.search).get('horario');
@@ -126,16 +128,20 @@ async function linkAction(){
     if(route==='#treino') return quiz();
     return dashboard();
   }
-  const match=location.hash.match(/^#(confirm|reset)=([a-f0-9]{64})$/);
+  const match=location.hash.match(/^#(confirm|reset|second)=([a-f0-9]{64})$/);
   if(!match)return;
   history.replaceState(null,'',location.pathname);
   const [,kind,token]=match;
   const complete=async data=>{
     const result=await api(kind,{...data,token});
+    if(kind==='second')return teacherPanel(result);
     view(kind==='confirm'?'E-mail confirmado':'Senha atualizada','<p>Entre com seu e-mail e sua senha.</p>');
     addButton(content,'Entrar',()=>result.teacher?$('#admin').click():login());
   };
-  if(kind==='reset'){
+  if(kind==='second'){
+    view('Acesso do professor','<form><button class="button" type="submit">Confirmar e entrar no painel</button></form>');
+    form(complete);
+  }else if(kind==='reset'){
     view('Escolha uma nova senha',`<form>${passwordInput}<button type="submit" class="button">Salvar senha</button></form>`);
     form(complete);
   }else{
@@ -144,7 +150,7 @@ async function linkAction(){
   }
 }
 linkAction();
-if(online&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
+if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
 window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
   $('#install').hidden=false;

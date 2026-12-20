@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <path fill="#32d2b8" d="M24 17h14a9 9 0 0 1 9 9v18l-8-5H24a9 9 0 0 1-9-9v-4a9 9 0 0 1 9-9Z"/>
-  <path fill="#493ad6" d="M12 3h15a11 11 0 0 1 11 11v9a11 11 0 0 1-11 11H12L1 42V14A11 11 0 0 1 12 3Z"/>
-  <path fill="#fff" d="M11 11h19a5 5 0 0 1-5 5H11zm0 9h14a5 5 0 0 1-5 5h-9z"/>
+  <title>Fluent Minds</title>
+  <path fill="#49dab6" d="M20 20h19q8 0 8 8v17l-8-5H24q-8 0-8-8V22Z"/>
+  <path fill="#513bdb" d="M1 16Q1 2 16 2h8q15 0 15 15v5q0 14-15 14h-9L2 44Z"/>
+  <path fill="white" d="M10 29V15q0-5 5-5h15q-1 6-7 6h-7v3h10q-1 5-7 5h-3q0 5-6 5Z"/>
+  <path fill="#ffbf47" d="m41 1 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
 </svg>

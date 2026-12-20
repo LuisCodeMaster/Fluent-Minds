@@ -104,6 +104,10 @@ function updateClub(data){
   }
 }
 async function openClub(tab='path',planChoice){
+  if(!online&&planChoice){
+    location.assign(contact+encodeURIComponent(`Olá, Luis! Quero conhecer o plano de ${planChoice} aulas por mês por ${currency(Number(planChoice)*1500)}.`));
+    return;
+  }
   await ready;
   if(!student) return login(false,()=>{dashboard();openClub(tab,planChoice);});
   screen('Área do aluno',{},'',null);
@@ -139,6 +143,7 @@ function showPath(level=Math.min(5,Math.floor(club.next/30))){
   if(done===count) act(head,'Ver certificado',certificate);
   else act(head,`${club.activities[club.next].title} · ${typesOfPractice[club.next%3]} →`,()=>activity(club.next));
   if(club.review.length) act(head,`Revisar erros (${club.review.length})`,()=>activity(club.review[0]),'minor');
+  act(head,'Vídeos, provas e simulados',()=>studyLab(level),'minor');
   const picker=document.createElement('div');
   picker.className='unit-selector';
   head.after(picker);
@@ -153,6 +158,7 @@ function showPath(level=Math.min(5,Math.floor(club.next/30))){
       const button=act(block,(club.finished.includes(j)?'✓ ':'')+typesOfPractice[j-i],()=>activity(j),club.next===j?'action':'minor');
       button.disabled=j!==club.next&&!club.finished.includes(j);
     }
+    act(block,'Ver microaula',()=>microLesson(i/3),'minor');
     $('.units').append(block);
   }
 }
@@ -253,6 +259,7 @@ function showStats(){
       ${rank.map((row,i)=>`<div class="line"><span>${i+1}. ${avatars[row.avatar]} ${row.me?'Você':row.alias}</span><strong>${row.points} XP</strong></div>`).join('')||'Conclua uma atividade para entrar no ranking.'}</div>
     <p>Ganhe XP na primeira conclusão: 10 nas atividades básicas, 15 nas conversas e tarefas do Luis, 20 nas lições da trilha.</p>`;
   studyMonth();
+  leaguePanel();
   const change=async(op,data)=>{
     updateClub(await academyApi(op,data));
     if(!$('#missions'))return;
@@ -356,6 +363,12 @@ function showWork(){
     learning=await campusApi('reminders',{enabled:!learning.reminders});
     showWork();
   },'minor');
+  const agenda=$('#workspace .box');
+  for(const row of club.classes){
+    if(row.topic||row.plan)agenda.insertAdjacentHTML('beforeend',journalMarkup(row));
+    if(row.attendance==='Agendada')calendarLink(agenda,row);
+  }
+  if(services.push&&'PushManager' in window)act(agenda,'Configurar notificações neste aparelho',togglePush,'minor');
   for(const item of club.resources){
     const box=document.createElement('section');
     box.className='box';

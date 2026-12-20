@@ -13,6 +13,7 @@ function offlineStudy(level=0,position=0,hits=0){
     <p>O treino fica disponível após a primeira visita online. Para ouvir sem conexão, use uma voz já carregada neste dispositivo.</p></div>`;
   $('#free-level').onchange=e=>offlineStudy(+e.target.value);
   const result=$('#free-result');
+  act(workspace,'Microaulas e provas offline',()=>studyLab(level),'minor');
   const form=$('#workspace form');
   bindForm(form,({answer})=>{
     const correct=answer.trim().toLowerCase()===word.toLowerCase();
@@ -42,6 +43,8 @@ function library(){
     <p>${tip}</p><a class="action" href="media/${level}.pdf" download>Baixar apostila PDF</a></div>
     <div class="box"><h3>Dicionário interativo</h3><p>Pesquise nos seis níveis ou revise os termos da aula.</p><input type="search" id="dictionary" aria-label="Procurar palavra" placeholder="Em inglês ou português"><div id="terms"></div></div>`;
   unitSelector(library);
+  act($('#workspace .box'),'Microaulas e simulados',()=>studyLab(unitIndex),'minor');
+  act($('#workspace .box'),'Dicionário ampliado',()=>wordLab(),'minor');
   const render=()=>{
     const search=$('#dictionary').value.toLowerCase().trim();
     $('#terms').replaceChildren();
@@ -67,6 +70,8 @@ function drills(){
     <div class="units"></div><div class="box" id="exam"><h3>Prova de vocabulário · ${level}</h3>
     <p>12 questões · Meta: 9 acertos. ${exam?'Melhor nota: '+exam.score+'/12.':''}</p></div>`;
   unitSelector(drills);
+  act($('#workspace .feature'),'Desafio de vocabulário · 1.200 questões',()=>wordLab(true),'minor');
+  act($('#workspace .feature'),'Provas e simulados',()=>studyLab(unitIndex),'minor');
   if(due.length)act($('.feature'),`Revisar hoje (${due.length})`,()=>exerciseSet(due));
   modes.forEach((name,i)=>{
     const numbers=Array.from({length:12},(_,j)=>unitIndex*48+j*4+i);
@@ -181,6 +186,13 @@ function tutor(){
     <p>5 min: ${due?'revise '+due+' termos pendentes':'ouça a videoaula do módulo'}. 10 min: ${club.review.length?'refaça '+club.review.length+' lições com erros':'pratique '+typesOfPractice[next.type].toLowerCase()}. 5 min: grave sua resposta em uma conversa.</p></div>
     <div class="box"><h3>Oliver, seu pinguim tutor</h3><p>O tutor de IA é gratuito e opcional. O primeiro uso baixa cerca de 1,2 GB neste navegador. É preciso ter WebGPU e memória disponível. As respostas podem conter erros.</p><div id="model"></div><p role="status" id="loading-model"></p></div>`;
   const host=$('#model');
+  const focus=club.review[0]??Math.min(club.next,club.activities.length-1);
+  const unit=Math.floor(focus/3);
+  const plan=$('#workspace .feature');
+  if(due)act(plan,'Revisar palavras',()=>exerciseSet(learning.practice.filter(p=>p.due<=dateBR()).map(p=>p.num)),'minor');
+  else act(plan,'Ouvir microaula',()=>microLesson(unit),'minor');
+  act(plan,`${typesOfPractice[focus%3]} · ${club.activities[focus].title}`,()=>activity(focus));
+  act(plan,'Praticar a conversa',()=>voicePage(unit+3),'minor');
   const history=[];
   function show(){
     host.innerHTML=`<form><label>Atividade<select name="mode"><option>Conversa livre em inglês</option><option>Corrigir redação</option><option>Explicar um erro</option><option>Montar plano semanal</option><option>Dicas de pronúncia</option></select></label>
@@ -188,6 +200,7 @@ function tutor(){
       <button type="submit" class="action">Enviar ao Oliver</button></form>`;
     const log=host.querySelector('.thread');
     const form=host.querySelector('form');
+    tutorVoice(form);
     form.elements.mode.onchange=()=>{history.length=0;log.replaceChildren();};
     bindForm(form,async({question,mode})=>{
       const prompt=`You are Oliver, the FluentMinds penguin mascot and a friendly English tutor for a Brazilian learner. Mode: ${mode}. For conversation, answer in English and ask a follow-up question. Otherwise respond in Brazilian Portuguese with examples in English. In corrections give an improved version and explain mistakes. For pronunciation give stress and sound tips from written words, never claim to hear audio. Learning context: ${next.level}, ${next.title}, ${due} words due, ${club.review.length} errors. Keep responses brief.`;
@@ -200,7 +213,10 @@ function tutor(){
       const answer=result.choices[0].message;
       history.push({role:'assistant',content:answer.content});
       reply.textContent=answer.content;
-      if(mode.startsWith('Conversa'))act(reply,'Ouvir',b=>speak(answer.content,b),'minor');
+      if(mode.startsWith('Conversa')){
+        const listen=act(reply,'Ouvir',b=>speak(answer.content,b),'minor');
+        if(form.isConnected&&form.elements.autoVoice?.checked)speak(answer.content,listen);
+      }
       log.scrollTop=log.scrollHeight;
     });
   }

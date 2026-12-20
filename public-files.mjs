@@ -8,5 +8,8 @@ files.push('Image/ingles-online.jpg','aulas.html','teste.html','assets/app.js','
   ...['favicon.svg','favicon-32.png','favicon-64.png','apple-touch-icon.png','logo-flags.png',
     'logo-completo.png','og-fluentminds.jpg','professor.jpg','professor-placeholder.svg'].map(name=>'assets/image/'+name));
 files.push('assets/clips.js','assets/audio.js',...['af_heart','am_michael','bf_emma','bm_george'].map(v=>`media/${v}.mp3`));
+files.push('plus.js','plus.css','assets/catalog.js','assets/dictionary.json','assets/freedict-license.txt','assets/practice-words.json',
+  'blog.html','viagens.html','carreira.html','tecnologia.html','negocios.html',
+  ...Array.from({length:60},(_,i)=>`media/lessons/${i}.mp4`));
 export const source=file=>file==='web-llm.js'?'node_modules/@mlc-ai/web-llm/lib/index.js':file;
 export const csp="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";

@@ -19,7 +19,7 @@ export async function processRequest(request,context,store){
   const failure=(error,status=400)=>Response.json({error},{status});
   if(request.method!=='POST'||request.headers.get('origin')!==origin||request.headers.get('content-type')!=='application/json')return failure('Origem inválida.',403);
   const raw=await request.text();
-  if(raw.length>32768)return failure('Dados muito longos.');
+  if(raw.length>(context.params.action==='speech'?660000:32768))return failure('Dados muito longos.');
   for(let attempt=0;attempt<4;attempt++){
     const dir=mkdtempSync(join(tmpdir(),'fm-'));
     const path=join(dir,'db.sqlite');
@@ -32,14 +32,17 @@ export async function processRequest(request,context,store){
       const api=backend(db,{secret:process.env.FM_ADMIN_SETUP,origin,mail:box.mail});
       const headers=new Headers({'Cache-Control':'no-store'});
       const result=await api(context.params.action,JSON.parse(raw),
-        {headers:{cookie:request.headers.get('cookie')},socket:{remoteAddress:context.ip}},
+        {headers:{cookie:request.headers.get('cookie'),'user-agent':request.headers.get('user-agent')||''},socket:{remoteAddress:context.ip}},
         {setHeader:(key,value)=>headers.set(key,value)});
       db.close();db=null;
       const bytes=readFileSync(path);
       if(!previous||!bytes.equals(Buffer.from(previous.data))){
         const updated=await store.set('school',bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),
           previous?{onlyIfMatch:previous.etag}:{onlyIfNew:true});
-        if(!updated.modified)continue;
+        if(!updated.modified){
+          if(['google','speech'].includes(context.params.action))return failure('A escola foi atualizada. Tente novamente.',409);
+          continue;
+        }
       }
       await box.deliver();
       return Response.json(result,{headers});

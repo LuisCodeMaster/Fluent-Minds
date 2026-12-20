@@ -2,6 +2,22 @@
 
 O site, a área do aluno e o painel do professor usam a mesma API e a mesma sessão.
 
+## Fluent Minds 2.0
+
+- Em **Trilha → Vídeos, provas e simulados**, há 60 microaulas de 24 segundos, duas trocas de fala por unidade, 60 revisões com três questões e dois simulados por nível. As avaliações reutilizam as atividades da trilha, sem certificação de proficiência. A primeira aprovação com pelo menos 80% concede XP.
+- **Oficina de palavras**: 1.200 questões de tradução com progresso local e dicionário FreeDict de 9.834 entradas. Consulte `assets/freedict-license.txt`. A seleção prioriza palavras frequentes (lista de referência: https://github.com/oprogramador/most-common-words-by-language). Traduções automáticas de exercícios podem ter mais de um sentido; revise o vocabulário antes de usá-lo em avaliações formais.
+- Baixe cada microaula com a voz escolhida antes de ficar offline. A última tentativa pendente de cada prova fica no navegador até a sincronização com a mesma conta. No GitHub Pages, a prática é livre, sem conta ou nota; reservas e matrículas seguem pelo WhatsApp.
+- **Conquistas** mostra ligas semanais e desafios de sete dias. Compartilhe o código em **Indicar um amigo**. Em **Dispositivos e segurança**, encerre outras sessões.
+- **Professor**: indicadores de visitas, contas, reservas, ativações e receita mensal projetada; registros de aula compartilhados no calendário, erros por aluno e histórico administrativo. Visitas contam sessões de aba, não visitantes únicos.
+
+### Serviços opcionais
+
+Configure as variáveis de `.env.example` apenas no servidor da API. Valide o envio SMTP antes de definir `FM_TEACHER_MFA=1`. O link de confirmação do professor vale dez minutos. Para Google, registre a origem HTTPS com `/` final como URI de retorno OAuth. E-mails já cadastrados com senha continuam usando senha. Para notificações, gere o par VAPID, configure também `VAPID_SUBJECT` e ative os avisos na agenda do aluno. O Azure Speech recebe o áudio apenas quando o aluno solicita análise; até 15 segundos por envio. A escola registra notas e a palavra para treino.
+
+### Recuperação
+
+Os backups diários são verificados antes da rotação. Para testar uma cópia SQLite baixada ou local, execute `node recovery.mjs backup.sqlite`. Para restaurar, use `node recovery.mjs backup.sqlite escola-recuperada.sqlite`. O destino deve ser novo. A ferramenta remove sessões e links de acesso da cópia. Com o servidor parado, preserve o banco anterior e use a cópia recuperada como `escola.sqlite` em uma pasta `FM_DATA` separada. Confira cadastros, agenda, progresso e pagamentos antes da troca definitiva. O comando não altera o armazenamento remoto.
+
 ## Executar no Windows
 
 Instale o Node.js 24 ou superior e abra **Abrir site.cmd**. Na primeira execução com o pacote extraído, o instalador baixa as dependências. Mantenha o terminal aberto e acesse <http://127.0.0.1:3874>.

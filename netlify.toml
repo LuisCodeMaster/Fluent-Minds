@@ -6,4 +6,4 @@
   NODE_VERSION = "24"
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["nodemailer", "@netlify/blobs"]
+  external_node_modules = ["nodemailer", "@netlify/blobs", "google-auth-library", "web-push"]

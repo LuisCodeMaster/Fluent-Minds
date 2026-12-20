@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {sendReminders} from '../../mail.mjs';
 import {callRender} from '../../render-proxy.mjs';
+import {verifyBackup} from '../../recovery.mjs';
 export const config={schedule:'0 12 * * *'};
 export default async function daily(){
   if(process.env.FM_RENDER_URL || process.env.FM_PROXY_KEY){
@@ -21,12 +22,13 @@ export async function runDaily(store,origin){
   const saved=await store.getWithMetadata('school',{type:'arrayBuffer'});
   if(!saved)return;
   const bytes=saved.data;
-  await store.set('backup-'+new Date().getUTCDay(),bytes);
   const dir=mkdtempSync(join(tmpdir(),'fm-daily-'));
   let db;
   try{
     const path=join(dir,'backup.sqlite');
     writeFileSync(path,Buffer.from(bytes));
+    verifyBackup(path);
+    await store.set('backup-'+new Date().getUTCDay(),bytes);
     db=new DatabaseSync(path);
     academy(db).renew();
     await pixGateway(db).reconcile();

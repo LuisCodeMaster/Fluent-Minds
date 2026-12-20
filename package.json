@@ -15,7 +15,9 @@
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.79",
     "@netlify/blobs": "11.1.15",
+    "google-auth-library": "^11.4.1",
     "nodemailer": "10.6.8",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "web-push": "^3.6.7"
   }
 }

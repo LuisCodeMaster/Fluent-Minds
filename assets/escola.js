@@ -1,4 +1,5 @@
 document.documentElement.classList.add('js');
+const staticSchool=location.hostname.endsWith('.github.io')||location.protocol==='file:';
 
 function testLevelForScore(score) {
   return ['A1','A2','B1','B2','C1'][Math.max(0,Math.ceil(score/4)-1)];
@@ -16,7 +17,7 @@ async function schoolRequest(action, data={}) {
 }
 
 async function recordScore(key,value,container) {
-  if(location.protocol==='file:') return;
+  if(staticSchool) return;
   const status=document.createElement('span');
   status.className='save-status';
   status.setAttribute('role','status');
@@ -43,7 +44,7 @@ async function recordScore(key,value,container) {
 
 document.addEventListener('DOMContentLoaded',async()=>{
   const list=document.getElementById('sessionList');
-  if(!list||location.protocol==='file:')return;
+  if(!list||staticSchool)return;
   try {
     const {slots}=await schoolRequest('availability');
     list.textContent=slots.length?'':'Sem vagas abertas agora. Fale com o professor pelo WhatsApp para combinar outro horário.';

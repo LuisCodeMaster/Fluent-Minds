@@ -64,5 +64,5 @@ const fmVoice=(()=>{
     host.prepend(box);
   }
   addEventListener('pagehide',stop);
-  return {play,stop,lang,rate,settings};
+  return {play,stop,lang,rate,settings,preload:()=>load(selected())};
 })();

@@ -3,6 +3,9 @@ import {promisify} from 'node:util';
 import {academy} from './academy.mjs';
 import {campus} from './campus.mjs';
 import {pixGateway} from './pix.mjs';
+import {accounts} from './accounts.mjs';
+import {practice} from './practice.mjs';
+import {pushConfig,subscribe,assessSpeech} from './services.mjs';
 
 const limits=new Map();
 const digest=value=>createHash('sha256').update(value).digest('hex');
@@ -22,6 +25,13 @@ const query = sql => db.prepare(sql);
 const school=academy(db);
 const gateway=pixGateway(db);
 const extra=campus(db);
+const account=accounts(db,{origin,mail});
+// Older installations stored the cookie itself. Keep progress, expire those sessions.
+if(query('SELECT 1 FROM sessions WHERE length(token)=64 LIMIT 1').get())
+  db.exec('DELETE FROM sessions WHERE length(token)=64');
+if(account.mfa&&query("SELECT 1 FROM sessions WHERE user=0 AND token NOT LIKE 'm:%' LIMIT 1").get())
+  db.exec("DELETE FROM sessions WHERE user=0 AND token NOT LIKE 'm:%'");
+const lab=practice(db);
 const derive = promisify(scrypt);
 function requireValue(valid,message) {
   if (!valid) throw new Error(message, {cause:'input'});
@@ -32,9 +42,18 @@ function text(value,max,min=1) {
 }
 const profile = id => {
   const row=query('SELECT name,progress FROM students WHERE id=?').get(id);
-  return row ? {name:row.name,progress:JSON.parse(row.progress),game:school.summary(id)} : null;
+  if(!row)return null;
+  if(!query('SELECT 1 FROM referrals WHERE user=?').get(id))
+    query('INSERT INTO referrals(user,code) VALUES(?,?)').run(id,randomBytes(9).toString('hex'));
+  const {code}=query('SELECT code FROM referrals WHERE user=?').get(id);
+  return {name:row.name,code,invites:query('SELECT count(*) n FROM referrals WHERE invited=?').get(id).n,
+    progress:JSON.parse(row.progress),game:school.summary(id)};
 };
 const dashboard = () => ({
+  metrics:query("SELECT event,sum(n) n FROM metrics WHERE day>=date('now','-3 hours','-29 days') GROUP BY event").all(),
+  growth:query(`SELECT substr(day,1,7) month,sum(n) n FROM metrics WHERE event='register' GROUP BY month ORDER BY month DESC LIMIT 6`).all().reverse(),
+  forecast:query('SELECT plan,discount FROM enrollment WHERE active=1').all().reduce((sum,p)=>sum+Math.round(p.plan*1500*(100-p.discount)/100),0),
+  attention:query(`SELECT s.name,s.id,count(*) n FROM attempts a JOIN students s ON s.id=a.user WHERE a.review=1 GROUP BY s.id ORDER BY n DESC LIMIT 8`).all(),
   ...query(`SELECT coalesce(sum(CASE WHEN substr(coalesce(p.day,b.due),1,7)=strftime('%Y-%m','now','-3 hours') THEN b.cents ELSE 0 END),0) month,
     coalesce(sum(b.cents),0) year FROM billing b LEFT JOIN payments p ON b.id=p.bill
     WHERE b.paid=1 AND substr(coalesce(p.day,b.due),1,4)=strftime('%Y','now','-3 hours')`).get(),
@@ -53,30 +72,64 @@ function sendLink(id,email,kind){
   mail(email,title,`${title} na Fluent Minds: ${origin}/#${kind}=${token}\nEste link expira em 30 minutos. Se você não fez o pedido, ignore esta mensagem.`);
 }
 async function api(action, data, req, res) {
-  const token = req.headers.cookie?.match(/(?:^|; )fm=([a-f0-9]{64})/)?.[1] || '';
-  const user = query('SELECT user FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.user;
+  const cookie=req.headers.cookie?.match(/(?:^|;\s*)fm=([a-f0-9]{64})(?:;|$)/)?.[1]||'';
+  const fingerprint=digest(cookie);
+  const {token='',user}=query('SELECT token,user FROM sessions WHERE token IN (?,?) AND expires>?')
+    .get('m:'+fingerprint,'s:'+fingerprint,Date.now())||{};
   function session(id) {
-    const key=randomBytes(32).toString('hex');
+    const value=randomBytes(32).toString('hex');
+    const key=(id===0&&account.mfa?'m:':'s:')+digest(value);
     query('DELETE FROM sessions WHERE expires<=? OR token=?').run(Date.now(),token);
-    if(id!==null) query('INSERT INTO sessions VALUES(?,?,?)').run(key,id,Date.now()+86400000);
-    res.setHeader('Set-Cookie',`fm=${key}; HttpOnly; Path=/; SameSite=Strict; Max-Age=${id===null?0:86400}${origin.startsWith('https:')?'; Secure':''}`);
+    if(id!==null){
+      query('INSERT INTO sessions VALUES(?,?,?)').run(key,id,Date.now()+86400000);
+      account.remember(key,req.headers['user-agent']);
+      if(id===0)account.audit('Login do professor');
+    }
+    res.setHeader('Set-Cookie',`fm=${value}; HttpOnly; Path=/; SameSite=Strict; Max-Age=${id===null?0:86400}${origin.startsWith('https:')?'; Secure':''}`);
   }
-  if(['register','login','admin','book','review','request','createTeacher','reset'].includes(action)) {
+  if(['register','login','admin','book','review','request','createTeacher','reset','google','second','speech'].includes(action)||
+    (action==='practice'&&['visit','error'].includes(data.op))) {
     const ip=req.socket.remoteAddress;
+    if(limits.size>2048)for(const [key,times] of limits)if(times.at(-1)<Date.now()-60000)limits.delete(key);
     const recent=(limits.get(ip)||[]).filter(t=>Date.now()-t<60000);
     requireValue(recent.length<25,'Aguarde um minuto e tente novamente.');
     limits.set(ip,[...recent,Date.now()]);
   }
   school.renew();
+  if(action==='practice'){
+    const result=lab.handle(user,data);
+    if(data.op==='journal')account.audit('Registro da aula',data.lesson);
+    return result;
+  }
+  if(action==='subscribe')return subscribe(db,user,data);
+  if(action==='speech')return assessSpeech(db,user,data);
+  if(action==='security')return account.security(user,token,data.op);
+  if(action==='google'){
+    const result=await account.login(data);
+    if(!Number.isInteger(result))return result;
+    session(result);
+    return profile(result);
+  }
+  if(action==='second'){
+    account.verify(data.token);
+    session(0);
+    return dashboard();
+  }
   if(action==='pix')return data.prepare===true?gateway.prepare(user,data.id):gateway.payment(user,data.id,data.create===true);
   if(action==='start') return {
-    teacher:!!query('SELECT id FROM teacher').get(),staffSession:user===0,mail:!!mail,
+    teacher:!!query('SELECT id FROM teacher').get(),staffSession:user===0,mail:!!mail,google:account.google,
+    push:pushConfig()?.publicKey,speech:!!(process.env.SPEECH_REGION&&process.env.SPEECH_KEY),
     student:user ? profile(user) : null,
     reviews:query('SELECT name,text FROM reviews JOIN students ON students.id=reviews.user WHERE approved=1 ORDER BY reviews.id DESC').all()
   };
   if(action==='logout') {session(null);return {};}
-  if(action==='campus') return extra.handle(user,data);
-  if(action==='academy') return school.handle(user,data);
+  if(action==='campus'||action==='academy'){
+    const result=(action==='campus'?extra:school).handle(user,data);
+    if(action==='academy'&&data.op==='activate'&&+data.active===1)lab.metric('activate');
+    if(user===0&&!['office','record','alerts','staff','verify','chat'].includes(data.op))
+      account.audit(action+':'+data.op,Number(data.user||data.id));
+    return result;
+  }
   if(action==='request'){
     requireValue(mail,'O envio de e-mail ainda não está configurado. Fale com o Luis pelo WhatsApp.');
     const email=text(data.email,180).toLowerCase();
@@ -95,17 +148,20 @@ async function api(action, data, req, res) {
       requireValue(query('DELETE FROM links WHERE token=?').run(token).changes,'Este link já foi usado.');
       query(`UPDATE ${link.user===0?'teacher':'students'} SET hash=?,salt=? WHERE id=?`).run(hash,salt,link.user);
       query('DELETE FROM sessions WHERE user=?').run(link.user);
+      if(link.user===0)query("DELETE FROM links WHERE kind='second'").run();
     }else query('DELETE FROM links WHERE token=?').run(token);
     if(link.user>0)query('INSERT OR IGNORE INTO confirmed VALUES(?)').run(link.user);
     return {teacher:link.user===0};
   }
   if(action==='createTeacher'){
+    requireValue(!account.mfa||mail,'Configure o SMTP antes de ativar a verificação em duas etapas.');
     requireValue(secret && data.secret===secret && !query('SELECT id FROM teacher').get(),'Confira o código de ativação ou entre com a conta do professor.');
     const email=text(data.email,180).toLowerCase();
     requireValue(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Informe um e-mail válido.');
     const salt=randomBytes(16).toString('hex');
     const hash=await derive(text(data.password,128,8),salt,64);
     requireValue(query('INSERT OR IGNORE INTO teacher VALUES(0,?,?,?)').run(email,salt,hash).changes,'Conta já criada.');
+    if(account.mfa)return account.challenge(email);
     session(0);
     return dashboard();
   }
@@ -121,12 +177,15 @@ async function api(action, data, req, res) {
       const result=query('INSERT OR IGNORE INTO students(name,email,salt,hash) VALUES(?,?,?,?)').run(text(data.name,60),email,salt,hash);
       requireValue(result.changes,'E-mail já cadastrado. Use Entrar.');
       id=result.lastInsertRowid;
+      lab.metric('register');
+      const ref=typeof data.ref==='string'?query('SELECT user FROM referrals WHERE code=?').get(data.ref):null;
+      if(ref)query('INSERT INTO referrals VALUES(?,?,?)').run(id,randomBytes(9).toString('hex'),ref.user);
       if(mail){
         sendLink(id,email,'confirm');
         return {pending:true};
       }
     } else {
-      requireValue(row && timingSafeEqual(hash,row.hash),'E-mail ou senha incorretos.');
+      requireValue(row && timingSafeEqual(hash,row.hash)&&query('SELECT 1 FROM students WHERE id=? AND salt=?').get(row.id,salt),'E-mail ou senha incorretos.');
       id=row.id;
       if(mail&&!query('SELECT user FROM confirmed WHERE user=?').get(id)) {
         sendLink(id,email,'confirm');
@@ -144,13 +203,17 @@ async function api(action, data, req, res) {
   if(action==='book') {
     const phone=text(data.phone,24).replace(/\D/g,'');
     requireValue(/^\d{10,13}$/.test(phone),'Informe seu WhatsApp com DDD.');
-    return school.reserve(data,text(data.name,60),phone);
+    const result=school.reserve(data,text(data.name,60),phone);
+    lab.metric('book');
+    return result;
   }
   if(action==='admin') {
     if(user!==0) {
       const teacher=query('SELECT * FROM teacher WHERE id=0').get();
       requireValue(teacher && teacher.email===data.email?.trim().toLowerCase() &&
-        timingSafeEqual(teacher.hash,await derive(text(data.password,128,8),teacher.salt,64)),'E-mail ou senha incorretos.');
+        timingSafeEqual(teacher.hash,await derive(text(data.password,128,8),teacher.salt,64))&&
+        query('SELECT 1 FROM teacher WHERE id=0 AND salt=?').get(teacher.salt),'E-mail ou senha incorretos.');
+      if(account.mfa)return account.challenge(teacher.email);
       session(0);
     }
     return dashboard();
@@ -166,6 +229,7 @@ async function api(action, data, req, res) {
     requireValue(Object.hasOwn(commands,data.command),'Ação inválida.');
     if(data.command==='confirm') requireValue(!query('SELECT id FROM classes WHERE slot=(SELECT slot FROM requests WHERE id=?)').get(data.id),'Já existe uma aula nesse horário.');
     requireValue(query(commands[data.command]).run(data.id).changes,'Horário ocupado ou registro removido.');
+    account.audit('moderate:'+data.command,data.id);
     return dashboard();
   }
   requireValue(user>0,'Entre na área do aluno para continuar.');
