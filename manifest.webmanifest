@@ -1,0 +1,13 @@
+{
+  "name":"Fluent Minds · Inglês com Luis",
+  "short_name":"Fluent Minds",
+  "lang":"pt-BR",
+  "start_url":"/",
+  "display":"standalone",
+  "background_color":"#f9faff",
+  "theme_color":"#171b40",
+  "icons":[
+    {"src":"/media/icon.png","sizes":"512x512","type":"image/png"},
+    {"src":"/Image/oliver.svg","sizes":"any","type":"image/svg+xml"}
+  ]
+}

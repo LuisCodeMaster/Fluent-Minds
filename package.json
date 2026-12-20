@@ -1,0 +1,21 @@
+{
+  "name": "fluent-minds",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "start:render": "node render.mjs",
+    "import:neon": "node import-neon.mjs",
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.79",
+    "@netlify/blobs": "11.1.15",
+    "nodemailer": "10.6.8",
+    "pg": "^8.23.1"
+  }
+}

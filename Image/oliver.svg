@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title">
+  <title id="title">Oliver, o pinguim da FluentMinds, de fones e acenando</title>
+  <defs>
+    <radialGradient id="ink" cx=".34" cy=".16" r=".84">
+      <stop stop-color="#454d70"/><stop offset=".48" stop-color="#1e2342"/><stop offset="1" stop-color="#0c1026"/>
+    </radialGradient>
+    <radialGradient id="snow" cx=".42" cy=".32" r=".7">
+      <stop stop-color="#fff"/><stop offset=".68" stop-color="#f9fbff"/><stop offset="1" stop-color="#c2cde7"/>
+    </radialGradient>
+    <linearGradient id="purple" x2=".25" y2="1">
+      <stop stop-color="#aa98ff"/><stop offset=".38" stop-color="#7053fb"/><stop offset=".78" stop-color="#513bdb"/><stop offset="1" stop-color="#322096"/>
+    </linearGradient>
+    <radialGradient id="orange" cx=".34" cy=".2" r=".85">
+      <stop stop-color="#ffe274"/><stop offset=".55" stop-color="#ffb329"/><stop offset="1" stop-color="#f08015"/>
+    </radialGradient>
+    <linearGradient id="wing" x2=".76" y2=".6">
+      <stop stop-color="#50597d"/><stop offset=".5" stop-color="#252c4a"/><stop offset="1" stop-color="#10142d"/>
+    </linearGradient>
+    <g id="foot">
+      <path d="M-39 13C-48 0-48-20-37-24Q-32-26-26-22C-23-40-6-43 2-32C15-45 29-30 29-14C35 4 44 19 32 28C17 40-22 34-39 13Z" fill="url(#orange)" stroke="#d7690e" stroke-width="2.5"/>
+      <path d="M-26-22q6 2 11 13M2-32q5 5 7 15" fill="none" stroke="#e68912" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-20-28q5-7 12-6" fill="none" stroke="#fff2ab" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="15" ry="21" fill="#10132b"/>
+      <ellipse cy="7" rx="12" ry="12" fill="#394371"/>
+      <ellipse cy="-2" rx="12" ry="16" fill="#10132b"/>
+      <circle cx="-5" cy="-9" r="5.5" fill="white"/><circle cx="5" cy="4" r="2.7" fill="#fff"/>
+    </g>
+  </defs>
+  <ellipse cx="153" cy="291" rx="124" ry="14" fill="#181833" opacity=".13"/>
+  <!-- Headband and raised flipper -->
+  <path d="M49 121C38-12 255-12 245 121" fill="none" stroke="#31227d" stroke-width="22"/>
+  <path d="M49 116C41-13 254-13 245 116" fill="none" stroke="url(#purple)" stroke-width="15"/>
+  <path d="M72 55Q94 27 135 25" fill="none" stroke="#d0c6ff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M213 178C254 166 263 130 281 122C296 115 305 134 300 159C294 190 269 222 233 230Z" fill="url(#wing)" stroke="#11162d" stroke-width="3"/>
+  <path d="M273 138Q283 122 290 131" stroke="#71769b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Plump body, white bib and face -->
+  <path d="M56 132C48 88 79 36 146 36C204 36 242 72 240 131C238 169 268 191 265 236C261 289 205 300 147 299C86 299 35 281 34 234C32 193 60 171 56 132Z" fill="url(#ink)" stroke="#0f122b" stroke-width="3"/>
+  <path d="M116 49Q98 25 111 29Q121 30 135 41Q124 10 139 16Q153 22 160 45" fill="#383f60"/>
+  <path d="M70 135C66 103 79 73 106 73Q125 73 140 96C152 70 177 66 197 81C225 102 225 156 201 176C228 201 237 251 208 274C181 296 104 291 82 265C60 241 72 204 89 175Q73 160 70 135" fill="url(#snow)"/>
+  <path d="M77 190Q138 219 208 184" stroke="#a6acd4" stroke-width="6" opacity=".25" fill="none"/>
+  <path d="M59 170C27 181 8 218 17 244C22 259 35 259 52 239C69 219 76 199 77 186" fill="url(#wing)"/>
+  <path d="M24 227Q27 207 45 190" fill="none" stroke="#636d94" stroke-width="4" stroke-linecap="round"/>
+  <style>
+    #party,#think,#study{display:none}
+    #party:target,#think:target,#study:target{display:inline}
+    #party:target~.eyes,#think:target~.eyes,#study:target~.eyes,#think:target~.smile{display:none}
+  </style>
+  <g id="party" fill="none" stroke="#10132b" stroke-width="9" stroke-linecap="round">
+    <path d="M90 129q15-28 31 0m38 0q15-28 31 0"/>
+    <path d="M27 23l5 13m241 28 12-12" stroke="#ffb329"/>
+    <path d="M13 55l11 6m217-30 4-17" stroke="#65e5c5"/>
+  </g>
+  <g id="think">
+    <use href="#eye" x="113" y="116"/><use href="#eye" x="182" y="116"/>
+    <path d="M90 99q13-13 21-10m56 3 27 6" fill="none" stroke="#252c4a" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g id="study">
+    <use href="#eye" x="106" y="131"/><use href="#eye" x="175" y="131"/>
+    <path d="m89 102 27 6m48 0 27-6" stroke="#252c4a" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g class="eyes"><use href="#eye" x="106" y="124"/><use href="#eye" x="175" y="124"/></g>
+  <g fill="#ffac92" opacity=".6"><ellipse cx="92" cy="151" rx="12" ry="6"/><ellipse cx="193" cy="151" rx="12" ry="6"/></g>
+  <!-- Smile -->
+  <g class="smile">
+  <path d="M111 159Q139 210 174 157Z" fill="#742d28" stroke="#cf6913" stroke-width="3"/>
+  <path d="M128 176Q139 167 154 175Q140 188 128 176" fill="#ff8471"/>
+  </g>
+  <path d="M109 155Q139 130 174 154C180 159 160 166 141 166Q102 163 109 155" fill="url(#orange)" stroke="#df770e" stroke-width="2.5"/>
+  <path d="M123 151Q134 145 144 147" fill="none" stroke="#fff0a2" stroke-width="4" stroke-linecap="round"/>
+  <!-- Headphones and boom mic -->
+  <g stroke="#211858" stroke-width="3">
+    <rect x="33" y="101" width="36" height="66" rx="17" fill="url(#purple)" transform="rotate(-7 51 134)"/>
+    <rect x="216" y="99" width="41" height="70" rx="18" fill="#261c63" transform="rotate(8 236 133)"/>
+    <rect x="226" y="101" width="39" height="66" rx="18" fill="url(#purple)" transform="rotate(8 245 134)"/>
+  </g>
+  <path d="M45 116Q40 131 49 152M244 111Q232 115 234 135" fill="none" stroke="#c0b4ff" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="251" cy="134" rx="9" ry="18" fill="#281b81" transform="rotate(8 251 134)"/>
+  <ellipse cx="252" cy="134" rx="5" ry="12" fill="#69e1c7" transform="rotate(8 252 134)"/>
+  <path d="M237 160Q232 191 188 188" stroke="#30295c" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <rect x="168" y="179" width="31" height="17" rx="8.5" fill="#222041" transform="rotate(-5 183 187)"/>
+  <circle cx="177" cy="188" r="3.5" fill="#69e1c7"/>
+  <use href="#foot" transform="translate(88 265) rotate(13)"/>
+  <use href="#foot" transform="translate(207 265) scale(-1 1) rotate(13)"/>
+</svg>

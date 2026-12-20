@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Foto do professor</title>
+  <desc id="descricao">Espaço reservado para a foto do professor.</desc>
+  <rect width="800" height="1000" fill="#f0ebdf"/>
+  <circle cx="650" cy="160" r="180" fill="#d7f75b" opacity=".55"/>
+  <circle cx="110" cy="880" r="220" fill="#ff7a5c" opacity=".12"/>
+  <g fill="#0d1626" opacity=".12">
+    <circle cx="400" cy="410" r="135"/>
+    <path d="M400 575c-135 0-245 86-245 192v233h490V767c0-106-110-192-245-192Z"/>
+  </g>
+  <rect x="210" y="760" width="380" height="54" rx="27" fill="#0d1626"/>
+  <text x="400" y="795" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="2" text-anchor="middle" fill="#f7f4ec">SUA FOTO AQUI</text>
+  <text x="400" y="880" font-family="Inter, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#5d6677">Salve como assets/image/professor.jpg</text>
+</svg>

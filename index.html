@@ -1,416 +1,344 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Fluent Minds | Aulas de Inglês</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluent Minds | Aulas de inglês online com o professor Luis</title>
+  <meta name="description" content="Aulas de inglês online ao vivo com o professor Luis. Conversação personalizada, horários flexíveis e planos a partir de R$ 60 por mês. Agende sua aula experimental.">
+  <meta name="author" content="Fluent Minds">
+  <meta name="robots" content="index, follow">
+  <meta property="og:site_name" content="Fluent Minds">
+  <meta property="og:title" content="Fluent Minds · Aulas de inglês online com o professor Luis">
+  <meta property="og:description" content="Pratique conversação em aulas online ao vivo. Planos a partir de R$ 60 por mês. Faça o teste de nível gratuito ou agende uma aula experimental.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:image" content="Image/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Fluent Minds: fale inglês com confiança, com o professor Luis.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fluent Minds · Aulas de inglês online com o professor Luis">
+  <meta name="twitter:description" content="Conversação ao vivo, planos a partir de R$ 60 por mês e teste de nível gratuito.">
+  <meta name="twitter:image" content="Image/social.jpg">
+  <link rel="icon" href="Image/fluent.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="media/icon.png">
+  <link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="Image/ingles-online.jpg" fetchpriority="high">
+  <link rel="preload" as="font" href="assets/fonts/fraunces-italic-latin.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="school.css">
+  <link rel="stylesheet" href="academy.css">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#171b40">
+  <script defer src="assets/perfil.js"></script>
+  <script defer src="assets/escola.js"></script>
+  <script defer src="assets/clips.js"></script>
+  <script defer src="assets/audio.js"></script>
+  <script defer src="site.js"></script>
+  <script defer src="school.js"></script>
+  <script defer src="qrcode.js"></script>
+  <script defer src="academy.js"></script>
+  <script defer src="voice.js"></script>
+  <script defer src="staff.js"></script>
+  <script defer src="words.js"></script>
+  <script defer src="portal.js"></script>
+  <script defer src="learn.js"></script>
+  <script defer src="office.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "name": "Fluent Minds",
+        "description": "Escola de inglês online com aulas ao vivo e personalizadas do professor Luis, para conversação, viagens e carreira.",
+        "telephone": "+55 61 9210-3874",
+        "areaServed": { "@type": "Country", "name": "Brasil" },
+        "availableLanguage": ["pt-BR", "en"],
+        "priceRange": "R$ 60 a R$ 180 por mês",
+        "founder": { "@type": "Person", "name": "Luis", "jobTitle": "Professor de inglês" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Posso começar do zero?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sim. Começamos com palavras e frases curtas, com apoio em português sempre que precisar." }
+          },
+          {
+            "@type": "Question",
+            "name": "Como funciona a aula experimental?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Você conversa sobre seus objetivos, experimenta uma atividade de inglês e recebe uma sugestão de próximos passos para o seu nível." }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais são os valores e horários?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A mensalidade é de R$ 60 para 1 aula por semana, R$ 120 para 2 ou R$ 180 para 3. Consulte os horários na agenda da aula experimental." }
+          },
+          {
+            "@type": "Question",
+            "name": "O teste de nível é gratuito?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sim, você pode fazer as 20 questões sem cadastro. O resultado é uma estimativa de gramática e vocabulário. Na aula, Luis também avalia sua conversação." }
+          },
+          {
+            "@type": "Question",
+            "name": "Quais são as formas de pagamento?",
+            "acceptedAnswer": { "@type": "Answer", "text": "O pagamento é feito por Pix. Quando o professor emitir a mensalidade, o QR Code aparecerá na área do aluno. A matrícula não gera cobrança automática." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
-
-<body>
-
-<nav>
-
-<div class="logo">
-Fluent Minds
-</div>
-
-<ul>
-
-<li><a href="#inicio">Início</a></li>
-
-<li><a href="#professor">Professor</a></li>
-
-<li><a href="#aulas">Aulas</a></li>
-
-<li><a href="#contato">Contato</a></li>
-
-<li><a href="#planos">Planos</a></li>
-
-</ul>
-
-</nav>
-
-
-<header id="inicio">
-
-    <img src="imagens/perfil.jpg" alt="Professor de inglês" class="perfil">
-
-   <h1>Aprenda inglês e ganhe confiança para conversar</h1>
-
-    <p>
-        Aulas particulares de inglês para iniciantes e estudantes
-        que querem evoluir na conversação.
-    </p>
-
-    <a href="#contato">
-        <button>Agendar uma aula</button>
-    </a>
-
-</header>
-
-
-
-
-<section id="professor">
-
-    <h2>Conheça seu professor</h2>
-
-    <div class="professor-container">
-
-        <img src="imagens/perfil.jpg" 
-        alt="Professor Luis" 
-        class="foto-professor">
-
-
-        <div class="texto-professor">
-
-            <h3>Hi, I'm Luis! / Oi, sou Luis!</h3>
-
-            <p>
-                Sou professor de inglês e estudante de Engenharia de Software.
-
-                Minha jornada com o inglês começou como aluno de um curso de línguas,
-                onde estudei durante 5 anos e desenvolvi minha paixão pelo idioma.
-            </p>
-
-            <p>
-                Acredito que aprender inglês deve ser uma experiência prática,
-                simples e adaptada aos objetivos de cada aluno, ajudando a desenvolver
-                confiança para conversar e utilizar o idioma em situações reais.
-            </p>
-
-            <h3>Minha metodologia</h3>
-
-            <p>
-                As aulas combinam explicação, prática de conversação, exercícios e
-                 atividades personalizadas para que cada aluno evolua no seu próprio ritmo.
-            </p>
-
-            
-
-
-        </div>
-
+<body id="inicio">
+  <div id="launch" aria-hidden="true"><img src="Image/oliver.svg" width="145" height="145" alt="">Fluent Minds</div>
+  <a href="#principal" class="skip">Ir para o conteúdo</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M15 14H8l-5 3 1-5a7 7 0 0 1 6-10c5 0 8 3 8 7q0 3-3 5Z"/><path d="M9 15q1 5 8 5l5 2-1-5q2-5-3-8"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.2"/></symbol>
+    <symbol id="rise" viewBox="0 0 24 24"><path d="M5 19 19 5H7m12 0v12"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></symbol>
+    <symbol id="cards-icon" viewBox="0 0 24 24"><rect x="8" y="6" width="13" height="15" rx="2"/><path d="M5 17 2 5l12-3m-2 10h5m-5 4h3"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 9-9"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="logo" href="#inicio" aria-label="Fluent Minds, início"><img src="Image/fluent.svg" alt="" width="48" height="48">Fluent<span>Minds</span></a>
+      <nav id="menu" aria-label="Navegação principal">
+        <a href="#inicio" class="active">Início</a>
+        <a href="#metodologia">Como funciona</a>
+        <a href="#professor">Professor</a>
+        <a href="#aulas">Praticar</a>
+        <a href="#planos">Planos</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+      <div class="access"><button id="theme" aria-label="Modo escuro" aria-pressed="false"></button><button class="button account"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Área do aluno</button></div>
+      <button class="mobile" aria-controls="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
     </div>
-
-</section>
-
-
-<section id="aulas">
-
-    <h2>Como funcionam as aulas</h2>
-
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>📚 Inglês Básico</h3>
-            <p>
-                Aprenda do zero: frases, vocabulário,
-                gramática e situações do cotidiano.
-            </p>
+  </header>
+  <main class="wrap" id="principal">
+    <section class="hero">
+      <div class="intro">
+        <div class="label"><i></i> Inglês online ao vivo <span>·</span> A1 a C2</div>
+        <h1>Fale inglês<br>com <span>confiança.</span></h1>
+        <p>Aulas personalizadas para você conversar com naturalidade em viagens, no trabalho e no dia a dia.</p>
+        <div class="actions">
+          <a href="#contato" class="button book">Agendar aula grátis <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="demo" href="teste.html"><svg aria-hidden="true"><use href="#target"/></svg>Testar meu nível</a>
         </div>
-
-
-        <div class="card">
-            <h3>💬 Conversação</h3>
-            <p>
-                Pratique sua fala e ganhe confiança
-                para se comunicar em inglês.
-            </p>
-        </div>
-
-
-        <div class="card">
-            <h3>🎯 Aula Personalizada</h3>
-            <p>
-                Conteúdo adaptado ao seu objetivo
-                e ritmo de aprendizado.
-            </p>
-        </div>
-
-    </div>
-
-
-</section>
-
-
-<section id="planos">
-
-<h2>Planos de aulas</h2>
-
-
-<div class="cards">
-
-
-<div class="card">
-
-<h3>Plano Básico</h3>
-
-<h4>R$ 60/mês</h4>
-
-<p>
-✔ 1 aula por semana<br>
-✔ Material de apoio<br>
-✔ Exercícios
-</p>
-
-<a href="https://wa.me/5561992103874?text=Olá! Tenho interesse no Plano Básico da Fluent Minds.">
-<button>
-Escolher plano
-</button>
-</a>
-
-</div>
-
-
-
-<div class="card">
-
-<h3>Plano Conversação</h3>
-
-<h4>R$ 120/mês</h4>
-
-<p>
-✔ 2 aulas por semana<br>
-✔ Prática de conversação<br>
-✔ Correção de pronúncia
-</p>
-
-<a href="https://wa.me/5561992103874?text=Olá! Tenho interesse no Plano Conversação da Fluent Minds.">
-<button>
-Escolher plano
-</button>
-</a>
-
-</div>
-
-
-<div class="card">
-
-<h3>Plano Intensivo</h3>
-
-<h4>R$ 200/mês</h4>
-
-<p>
-✔ 3 aulas por semana<br>
-✔ Acompanhamento personalizado<br>
-✔ Mais prática
-</p>
-
-<a href="https://wa.me/5561992103874?text=Olá! Tenho interesse no Plano Intensivo da Fluent Minds.">
-<button>
-Escolher plano
-</button>
-</a>
-
-</div>
-
-
-</div>
-
-</section>
-
-<section id="depoimentos">
-
-<h2>O que meus alunos dizem</h2>
-
-
-<div class="cards">
-
-
-<div class="card">
-
-<p>
-"Gostei muito das aulas. Aprendi a perder o medo de falar inglês."
-</p>
-
-<strong>- Aluno</strong>
-
-</div>
-
-
-<div class="card">
-
-<p>
-"As aulas são simples de entender e focadas na prática."
-</p>
-
-<strong>- Aluno</strong>
-
-</div>
-
-
-</div>
-
-</section>
-
-<section id="faq">
-
-<h2>Perguntas frequentes</h2>
-
-
-<div class="card">
-
-<h3>Preciso saber inglês antes?</h3>
-
-<p>
-Não. As aulas podem começar do nível básico.
-</p>
-
-
-<h3>As aulas são online?</h3>
-
-<p>
-Sim, podem ser realizadas por Google Meet ou outra plataforma.
-</p>
-
-
-<h3>Quanto tempo demora para aprender?</h3>
-
-<p>
-Depende da dedicação e frequência de estudo de cada aluno.
-</p>
-
-
-</div>
-
-</section>
-
-<section id="experimental">
-
-    <h2>Aula Experimental</h2>
-
-    <p>
-        Agende uma aula experimental e conheça minha metodologia de ensino.
-        Durante a aula, avaliaremos seu nível de inglês, seus objetivos e criaremos
-        um plano de estudos personalizado para você.
-    </p>
-
-    <a href="https://calendar.app.google/m5MynDbkAos4Wbr97" target="_blank">
-        <button>Agendar Aula Experimental</button>
-    </a>
-
-</section>
-
-<section id="diferenciais">
-
-
-<section id="agendamento">
-
-<h2>Escolha o melhor horário</h2>
-
-<p>
-Selecione um dia e horário para sua aula experimental.
-</p>
-
-
-<label>
-Escolha o dia:
-</label>
-
-<br>
-
-<input type="date">
-
-
-<br><br>
-
-
-<label>
-Escolha o horário:
-</label>
-
-<br>
-
-<select>
-
-<option>08:00</option>
-<option>09:00</option>
-<option>10:00</option>
-<option>14:00</option>
-<option>15:00</option>
-<option>16:00</option>
-<option>19:00</option>
-
-</select>
-
-
-<br><br>
-
-
-<button onclick="agendarAula()">
-Solicitar agendamento
-</button>
-
-
-</section>
-
-
-<section id="contato">
-
-    <h2>Entre em contato</h2>
-
-    <section id="contato">
-
-
-        
-<p>
-Quer realmente ficar tagarelo/ tagarela em inglês? Envie uma mensagem.
-</p>
-
-
-<form onsubmit="enviarWhatsApp(); return false;">
-
-<input type="text" placeholder="Seu nome">
-
-<input type="email" placeholder="Seu email">
-
-<textarea placeholder="Sua mensagem"></textarea>
-
-
-<button type="submit">
-Enviar pelo WhatsApp
-</button>
-
-</form>
-
-
-</section>
-
-
-    <a href="https://wa.me/5561992103874">
-
-        <button>
-            WhatsApp
+        <a class="teacher-link" href="#professor">
+          <span class="headshot"><img src="assets/image/professor.jpg" alt="" width="1024" height="1024"></span>
+          <span>Conheça o <strong>professor Luis</strong></span><svg aria-hidden="true"><use href="#rise"/></svg>
+        </a>
+      </div>
+      <div class="hero-photo">
+        <img class="student" src="Image/ingles-online.jpg" alt="Aluna de fones de ouvido fazendo anotações durante uma aula online" width="1920" height="1280" fetchpriority="high">
+        <svg class="spark" viewBox="0 0 90 90" aria-hidden="true">
+          <path d="M45 0v90M0 45h90M13 13l64 64M13 77l64-64"/>
+        </svg>
+        <button id="hear-hero" aria-label="Pratique com Oliver, o pinguim: ouvir Nice to meet you! em inglês" aria-pressed="false">
+          <img class="hello-oliver" src="Image/oliver.svg" width="100" height="100" alt="">
+          <span><strong lang="en">Nice to meet you!</strong><span id="meaning">Prazer em conhecer você!</span></span>
+          <span class="sound"><svg aria-hidden="true"><use href="#audio"/></svg></span>
         </button>
-
-    </a>
-
-</section>
-
-
-<footer>
-
-    <p>
-        © 2026 Fluent Minds - Todos os direitos reservados.
-    </p>
-
-</footer>
-
-
-<script src="script.js"></script>
-
-<a class="whatsapp" href="https://wa.me/5561992103874">
-
-💬
-
-</a>
-
+      </div>
+    </section>
+    <div class="benefits">
+      <article><div class="icon"><svg><use href="#video"/></svg></div><div><h3>Aulas ao vivo</h3><p>Pelo Google Meet</p></div></article>
+      <article><div class="icon"><svg><use href="#chat"/></svg></div><div><h3>Conversação</h3><p>Desde a primeira aula</p></div></article>
+      <article><div class="icon"><svg><use href="#clock"/></svg></div><div><h3>Horários flexíveis</h3><p>Combine com o Luis</p></div></article>
+      <article><div class="icon"><svg><use href="#tag"/></svg></div><div><h3>Desde R$ 60/mês</h3><a href="#planos">Ver planos <svg><use href="#arrow"/></svg></a></div></article>
+    </div>
+    <section id="metodologia" class="block">
+      <small>Como funciona</small>
+      <h2>Sua primeira aula <em>em três passos.</em></h2>
+      <div class="steps">
+        <article><b>01</b><h3>Escolha um horário</h3><p>Veja os horários livres e reserve sua aula experimental. A confirmação aparece na hora, sem precisar criar uma conta.</p><a class="book" href="#contato">Ver horários <svg><use href="#arrow"/></svg></a></article>
+        <article><b>02</b><h3>Conte seu objetivo</h3><p>Quer se preparar para uma entrevista ou viajar com mais autonomia? O Luis adapta a conversa ao seu nível.</p><button class="level">Testar meu nível grátis <svg><use href="#arrow"/></svg></button></article>
+        <article><b>03</b><h3>Pratique na aula</h3><p>Converse pelo Google Meet, tire dúvidas em português e receba orientações sobre o que praticar depois.</p><a href="#aulas">Experimentar uma atividade <svg><use href="#arrow"/></svg></a></article>
+      </div>
+    </section>
+    <section id="professor" class="teacher">
+      <div class="portrait">
+        <img src="assets/image/professor.jpg" alt="Professor de inglês da Fluent Minds" loading="lazy" width="1024" height="1024">
+      </div>
+      <div>
+        <small>Seu professor</small>
+        <h2>Prazer, <em>sou o Luis!</em></h2>
+        <p>Na minha aula, você pode começar uma frase em inglês, tirar uma dúvida em português e tentar de novo. É assim que a conversa ganha ritmo.</p>
+        <p id="bio">Meu foco é a conversação em situações reais.</p>
+        <p><strong id="formation">Formado pelo CIL</strong></p>
+        <a class="button book" href="#contato">Agendar aula com o Luis <svg><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section id="aulas" class="block">
+      <small>Experimente sem cadastro</small>
+      <h2>Uma aula de inglês <em>na prática.</em></h2>
+      <div class="lab">
+      <div class="quiz-sample">
+      <h3><svg><use href="#chat"/></svg> Simule uma aula</h3>
+      <div class="choices" aria-label="Objetivo da aula">
+        <button aria-pressed="true">Cotidiano</button><button aria-pressed="false">Viagens</button><button aria-pressed="false">Trabalho</button>
+      </div>
+      <div class="example" aria-live="polite"><h3 lang="en"></h3><p></p><button class="demo">Começar aula simulada <svg><use href="#arrow"/></svg></button></div>
+      </div>
+      <div id="discover">
+        <h3><svg><use href="#mic"/></svg> Pratique em voz alta</h3>
+        <div class="preview"><div id="scenes"></div><h3 lang="en" aria-live="polite"></h3><button class="listen">Ouvir em inglês</button></div>
+        <button class="button" id="try-voice">Iniciar conversa <svg><use href="#arrow"/></svg></button>
+      </div>
+      </div>
+    </section>
+    <aside class="lesson-feature">
+      <div>
+        <small>Aula aberta · B1 · 12 minutos</small>
+        <h2 lang="en">Have you <em>ever</em>…?</h2>
+        <p>Aprenda a falar sobre experiências com o Present Perfect. Ouça seis expressões e pratique com cinco questões comentadas.</p>
+      </div>
+      <a class="button" href="aulas.html">Abrir aula <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </aside>
+    <section class="block" id="pratica">
+      <small>Recursos gratuitos</small><h2>Estude no seu <em>ritmo.</em></h2>
+      <div class="steps">
+        <article><svg><use href="#target"/></svg><h3>Teste de nível grátis</h3><p>Responda a 20 perguntas, veja seu nível de A1 a C1 e revise cada resposta.</p><a class="button" href="teste.html">Fazer o teste <svg><use href="#arrow"/></svg></a></article>
+        <article><svg><use href="#cards-icon"/></svg><h3>Flashcards</h3><p>Ouça a frase e vire o cartão para conferir a tradução.</p><button class="button cards">Revisar palavras <svg><use href="#arrow"/></svg></button><button class="link" id="offline-study">Praticar offline · A1 a C2</button></article>
+        <article><svg><use href="#calendar"/></svg><h3>Desafio do dia</h3><p>Resolva a questão de <span id="today"></span> e volte amanhã para outra.</p><button class="button daily">Começar desafio <svg><use href="#arrow"/></svg></button></article>
+      </div>
+      <div id="niveis" class="study-levels">
+        <h3>Material de estudo por nível</h3>
+        <p>Escolha um tema para baixar a aula em PDF.</p>
+        <div>
+          <a download href="media/A1.pdf"><strong>A1</strong>Primeiros encontros</a>
+          <a download href="media/A2.pdf"><strong>A2</strong>Uma viagem de trem</a>
+          <a download href="media/B1.pdf"><strong>B1</strong>Histórias e planos</a>
+          <a download href="media/B2.pdf"><strong>B2</strong>Argumentos e decisões</a>
+          <a download href="media/C1.pdf"><strong>C1</strong>Nuances de opinião</a>
+          <a download href="media/C2.pdf"><strong>C2</strong>Subtexto e precisão</a>
+        </div>
+      </div>
+      <div class="campus-tour" id="plataforma">
+        <div class="tour-copy">
+          <small>Área do aluno</small>
+          <h2>Veja como é <em>estudar aqui.</em></h2>
+          <p>Explore a plataforma antes de criar sua conta. Nas 180 atividades, você pratica leitura, escuta e escrita e acompanha cada conquista.</p>
+          <button id="start-path" class="button">Acessar minha trilha <svg><use href="#arrow"/></svg></button>
+        </div>
+        <div class="tour-window">
+          <div class="tour-brand"><img src="Image/oliver.svg" width="36" height="36" alt="Oliver, o pinguim">Fluent Minds <span>Demonstração</span></div>
+          <div class="tour-menu" role="group" aria-label="Explorar a área do aluno">
+            <button aria-pressed="true">Trilha</button><button aria-pressed="false">Conquistas</button><button aria-pressed="false">Certificado</button>
+          </div>
+          <div id="tour-page" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+    <section class="block" id="planos">
+      <small>Planos e mensalidades</small><h2>Escolha seu <em>ritmo de estudo.</em></h2>
+      <p>Cada aula custa R$ 15. A mensalidade cobre quatro semanas de aulas.</p>
+      <div class="steps plans">
+        <article>
+          <h3>1 aula por semana</h3>
+          <div class="price"><small>por mês</small><b>R$ 60</b></div>
+          <p class="plan-meta">4 aulas por mês</p>
+          <ul class="plan-list">
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Aulas ao vivo pelo Google Meet</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Trilha, exercícios e videoaulas</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Tarefas corrigidas pelo Luis</li>
+          </ul>
+          <button class="button choose-plan" data-count="4">Escolher plano <svg><use href="#arrow"/></svg></button>
+        </article>
+        <article class="featured">
+          <span class="plan-badge">Recomendado</span>
+          <h3>2 aulas por semana</h3>
+          <div class="price"><small>por mês</small><b>R$ 120</b></div>
+          <p class="plan-meta">8 aulas por mês</p>
+          <ul class="plan-list">
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Aulas ao vivo pelo Google Meet</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Trilha, exercícios e videoaulas</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Tarefas corrigidas pelo Luis</li>
+          </ul>
+          <button class="button choose-plan" data-count="8">Escolher plano <svg><use href="#arrow"/></svg></button>
+        </article>
+        <article>
+          <h3>3 aulas por semana</h3>
+          <div class="price"><small>por mês</small><b>R$ 180</b></div>
+          <p class="plan-meta">12 aulas por mês</p>
+          <ul class="plan-list">
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Aulas ao vivo pelo Google Meet</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Trilha, exercícios e videoaulas</li>
+            <li><svg aria-hidden="true"><use href="#check"/></svg>Tarefas corrigidas pelo Luis</li>
+          </ul>
+          <button class="button choose-plan" data-count="12">Escolher plano <svg><use href="#arrow"/></svg></button>
+        </article>
+      </div>
+      <p>Pagamento por Pix na área do aluno. <a class="prices" href="#contato">Fale com o Luis <svg><use href="#rise"/></svg></a></p>
+    </section>
+    <section class="block" id="depoimentos" hidden>
+      <small>Depoimentos</small><h2>A experiência dos alunos</h2>
+      <div id="reviews"></div>
+    </section>
+    <section id="duvidas" class="block">
+      <div><small>Dúvidas</small><h2>Perguntas <em>frequentes.</em></h2><p>Não encontrou sua resposta?</p><a href="https://wa.me/556192103874?text=Ol%C3%A1%2C%20Luis!%20Tenho%20uma%20d%C3%BAvida%20sobre%20as%20aulas%20de%20ingl%C3%AAs." target="_blank" rel="noopener">Pergunte ao Luis <svg><use href="#rise"/></svg></a></div>
+      <div>
+      <details><summary>Posso começar do zero?</summary><p>Sim. Começamos com palavras e frases curtas, com apoio em português sempre que precisar.</p></details>
+      <details><summary>Como funciona a aula experimental?</summary><p>Você conversa sobre seus objetivos, experimenta uma atividade de inglês e recebe uma sugestão de próximos passos para o seu nível.</p></details>
+      <details><summary>O que preciso para assistir às aulas?</summary><p>Um celular ou computador com acesso à internet e microfone. Recomendamos fones de ouvido para facilitar a conversa.</p></details>
+      <details><summary>Quais são os valores e horários?</summary><p>A mensalidade é de R$ 60 para 1 aula por semana, R$ 120 para 2 ou R$ 180 para 3. <a href="#planos">Veja os planos</a> e <a href="#contato" class="book">consulte as vagas para a aula experimental</a>.</p></details>
+      <details><summary>O teste de nível é gratuito?</summary><p>Sim, você pode fazer as 20 questões sem cadastro. O resultado é uma estimativa de gramática e vocabulário. Na aula, Luis também avalia sua conversação.</p></details>
+      <details><summary>Como salvo minhas atividades?</summary><p>Crie uma conta na área do aluno e entre antes de praticar. Lá você encontra pontuação, tarefas escritas e materiais para baixar.</p></details>
+      <details><summary>Como ouço a pronúncia?</summary><p>Use “Ouvir” nas atividades ou nos cartões. Ative o som e uma voz em inglês nas configurações de fala do dispositivo.</p></details>
+      <details><summary>Como confirmo ou altero uma aula?</summary><p>Escolha uma vaga em “Agendar aula experimental”, informe seu nome e WhatsApp e confirme. A reserva vale quando aparecer “Aula confirmada!”. Para mudar a data, fale com o Luis pelo WhatsApp.</p></details>
+      <details><summary>Como funciona a matrícula?</summary><p>Na área do aluno, abra Matrícula, escolha o plano e informe seu WhatsApp e cupom, se tiver. Após a confirmação do Luis, a mensalidade fica disponível nessa mesma tela. Você pode acompanhar o pagamento e imprimir o recibo por lá.</p></details>
+      <details><summary>O que está incluído na mensalidade?</summary><p>As aulas ao vivo, o acesso à área do aluno com trilha de estudos, exercícios, videoaulas e materiais em PDF, além das tarefas com correção e do certificado de conclusão das atividades.</p></details>
+      <details><summary>Quais são as formas de pagamento?</summary><p>O pagamento é feito por Pix. Quando o professor emitir a mensalidade, o QR Code aparecerá na área do aluno. A matrícula não gera cobrança automática.</p></details>
+      <details><summary>O que diz o certificado?</summary><p>Ele registra a conclusão das atividades da trilha de prática da Fluent Minds. Os módulos usam temas de A1 a C2. O certificado não comprova proficiência nesses níveis.</p></details>
+      </div>
+    </section>
+    <section class="block end" id="contato"><div><small>Aula experimental</small><h2>Vamos falar <em>inglês?</em></h2><p>Escolha um horário livre e confirme sua reserva na hora.</p></div><a href="#contato" class="button book">Agendar com o Luis <svg><use href="#arrow"/></svg></a></section>
+  </main>
+  <footer class="wrap">
+    <div><a class="logo" href="#inicio"><img src="Image/fluent.svg" alt="" width="48" height="48">Fluent<span>Minds</span></a><p>Inglês online com o professor Luis.</p><small class="copyright">© <span id="year">2026</span> Fluent Minds</small></div>
+    <div><strong>Aulas</strong><a href="aulas.html">Aula demonstrativa</a><a href="teste.html">Teste de nível</a><a href="#niveis">Materiais A1–C2</a><a href="#planos">Planos</a><a href="#duvidas">Dúvidas</a></div>
+    <div><strong>Plataforma</strong><a href="#plataforma">Ver demonstração</a><button class="account">Área do aluno</button><button id="review">Avaliar minha aula</button><button id="admin">Painel do professor</button><button id="verify">Validar certificado</button><button hidden id="install">Instalar app</button></div>
+    <div><strong>Contato</strong><a class="prices" href="#contato">WhatsApp · (61) 9210-3874</a><button id="legal">Termos e privacidade</button></div>
+  </footer>
+  <a class="whatsapp" href="https://wa.me/556192103874?text=Ol%C3%A1%2C%20Luis!%20Vim%20pelo%20site%20da%20Fluent%20Minds%20e%20quero%20saber%20mais%20sobre%20as%20aulas." target="_blank" rel="noopener" aria-label="Conversar com Luis pelo WhatsApp"><svg viewBox="0 0 24 24"><path d="M3.6 17A10 10 0 1 1 7 20.7L2 22Z"/><path stroke="none" fill="currentColor" d="M7 6q1-.5 1.5.5l1.2 2.8-1.1 1.6q1.3 3 4.6 4l1.4-1.8 3.2 1.6q.4 2.9-3 3.1Q7 16 6 9q0-2 1-3"/></svg></a>
+  <dialog id="lesson" aria-labelledby="title">
+    <button class="close" aria-label="Fechar">×</button><small>Aula simulada</small>
+    <h2 id="title" tabindex="-1"></h2>
+    <progress max="3" value="0" aria-label="Etapas da aula"></progress>
+    <h3 lang="en"></h3><button class="listen">Ouvir a pergunta</button><div id="answers"></div><p role="status"></p>
+    <div id="lesson-actions"></div>
+    <a href="#contato" class="button book" hidden>Agendar aula experimental <svg><use href="#arrow"/></svg></a>
+  </dialog>
+  <dialog id="panel" aria-labelledby="heading">
+    <button class="close" aria-label="Fechar">×</button><small>Fluent Minds</small><h2 id="heading"></h2>
+    <div id="content"></div><p id="notice" role="status"></p>
+  </dialog>
+  <dialog id="studio" aria-labelledby="studio-title">
+    <div class="studio-top"><small>Fluent Minds</small><button aria-label="Fechar" id="studio-close">×</button></div>
+    <h2 id="studio-title"></h2>
+    <div id="tabs"></div><div id="workspace"></div><p id="studio-message" role="status"></p>
+  </dialog>
+  <dialog id="information" aria-labelledby="info-title"><button class="close" aria-label="Fechar">×</button>
+    <h2 id="info-title">Termos e privacidade</h2>
+    <h3>Aulas e acesso</h3><p>A Fluent Minds oferece atividades de estudo e aulas com o professor Luis. As atividades gratuitas não exigem matrícula paga. Cada mensalidade cobre quatro semanas de aulas conforme o plano escolhido. Combine horários, remarcações e cancelamento antes de pagar. A matrícula não gera débito automático.</p>
+    <h3>Uso do site</h3><p>Use uma conta individual e compartilhe apenas conteúdo autorizado. Para alunos menores de idade, o responsável deve acompanhar o cadastro e a contratação. Os materiais são para estudo pessoal. Certificados atestam participação, não proficiência.</p>
+    <h3>Dados e finalidades</h3><p>Usamos nome, e-mail, senha protegida, telefone, atividades, mensagens, notas e registros financeiros para autenticar, oferecer aulas, responder solicitações e gerenciar pagamentos. O professor tem acesso aos registros escolares. Depoimentos são publicados mediante autorização. O ranking usa um identificador; quem tiver o código do certificado pode consultar nome e data de emissão.</p>
+    <p>Quando o Pix integrado está ativo, enviamos ao Mercado Pago o e-mail do pagador, a referência, o vencimento e o valor da mensalidade para gerar e confirmar o Pix.</p>
+    <p>Um cookie mantém a sessão. O navegador salva preferências e arquivos do app. A gravação de voz fica na memória do dispositivo, mas o serviço de reconhecimento do navegador pode processar áudio externamente. A IA opcional baixa arquivos de modelo e processa os textos no dispositivo. Evite compartilhar dados sensíveis.</p>
+    <h3>Serviços e direitos</h3><p>O Netlify hospeda o site. Conforme a configuração da escola, o processamento e as cópias de segurança usam o próprio Netlify ou os serviços Render e Neon. Provedores de e-mail, Google Meet e WhatsApp processam os dados necessários aos respectivos recursos, inclusive fora do Brasil. Os dados são mantidos enquanto necessários às aulas, ao atendimento e às obrigações legais. Solicite acesso, correção, exclusão ou retirada de consentimento à Fluent Minds pelo <a href="https://wa.me/556192103874">WhatsApp do Luis</a>.</p>
+  </dialog>
 </body>
-
 </html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FluentMinds">
+  <rect width="64" height="64" rx="14" fill="#fff"/>
+  <g transform="rotate(-17 16 21)">
+    <rect x="2" y="12.25" width="28" height="17.5" fill="#e74b3c"/>
+    <g fill="#fff">
+      <rect x="2" y="13.596" width="28" height="1.346"/>
+      <rect x="2" y="16.288" width="28" height="1.346"/>
+      <rect x="2" y="18.981" width="28" height="1.346"/>
+      <rect x="2" y="21.673" width="28" height="1.346"/>
+      <rect x="2" y="24.365" width="28" height="1.346"/>
+      <rect x="2" y="27.058" width="28" height="1.346"/>
+    </g>
+    <rect x="19" y="12.25" width="11" height="9.423" fill="#297fb8"/>
+    <g fill="#fff">
+      <circle cx="20.4" cy="13.45" r=".42"/><circle cx="22.25" cy="13.45" r=".42"/><circle cx="24.1" cy="13.45" r=".42"/><circle cx="25.95" cy="13.45" r=".42"/><circle cx="27.8" cy="13.45" r=".42"/>
+      <circle cx="20.4" cy="15.1" r=".42"/><circle cx="22.25" cy="15.1" r=".42"/><circle cx="24.1" cy="15.1" r=".42"/><circle cx="25.95" cy="15.1" r=".42"/><circle cx="27.8" cy="15.1" r=".42"/>
+      <circle cx="20.4" cy="16.75" r=".42"/><circle cx="22.25" cy="16.75" r=".42"/><circle cx="24.1" cy="16.75" r=".42"/><circle cx="25.95" cy="16.75" r=".42"/><circle cx="27.8" cy="16.75" r=".42"/>
+      <circle cx="20.4" cy="18.4" r=".42"/><circle cx="22.25" cy="18.4" r=".42"/><circle cx="24.1" cy="18.4" r=".42"/><circle cx="25.95" cy="18.4" r=".42"/><circle cx="27.8" cy="18.4" r=".42"/>
+    </g>
+  </g>
+  <g transform="rotate(17 48 21)">
+    <rect x="34" y="12.25" width="28" height="17.5" fill="#e74b3c"/>
+    <g fill="#fff">
+      <rect x="34" y="13.596" width="28" height="1.346"/>
+      <rect x="34" y="16.288" width="28" height="1.346"/>
+      <rect x="34" y="18.981" width="28" height="1.346"/>
+      <rect x="34" y="21.673" width="28" height="1.346"/>
+      <rect x="34" y="24.365" width="28" height="1.346"/>
+      <rect x="34" y="27.058" width="28" height="1.346"/>
+    </g>
+    <rect x="34" y="12.25" width="11" height="9.423" fill="#297fb8"/>
+    <g fill="#fff">
+      <circle cx="35.4" cy="13.45" r=".42"/><circle cx="37.25" cy="13.45" r=".42"/><circle cx="39.1" cy="13.45" r=".42"/><circle cx="40.95" cy="13.45" r=".42"/><circle cx="42.8" cy="13.45" r=".42"/>
+      <circle cx="35.4" cy="15.1" r=".42"/><circle cx="37.25" cy="15.1" r=".42"/><circle cx="39.1" cy="15.1" r=".42"/><circle cx="40.95" cy="15.1" r=".42"/><circle cx="42.8" cy="15.1" r=".42"/>
+      <circle cx="35.4" cy="16.75" r=".42"/><circle cx="37.25" cy="16.75" r=".42"/><circle cx="39.1" cy="16.75" r=".42"/><circle cx="40.95" cy="16.75" r=".42"/><circle cx="42.8" cy="16.75" r=".42"/>
+      <circle cx="35.4" cy="18.4" r=".42"/><circle cx="37.25" cy="18.4" r=".42"/><circle cx="39.1" cy="18.4" r=".42"/><circle cx="40.95" cy="18.4" r=".42"/><circle cx="42.8" cy="18.4" r=".42"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#e4bb2f" stroke-width="2" stroke-linecap="round">
+    <path d="M26.2 8.3 32 33l7.5 24"/>
+    <path d="M37.8 8.3 32 33l-7.5 24"/>
+  </g>
+  <circle cx="25.6" cy="6.5" r="2.4" fill="#e4bb2f"/>
+  <circle cx="38.4" cy="6.5" r="2.4" fill="#e4bb2f"/>
+</svg>
