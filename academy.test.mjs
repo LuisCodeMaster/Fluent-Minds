@@ -7,8 +7,7 @@ import {pixGateway} from './pix.mjs';
 
 test('Recurring bills and Pix validate owner, amount and provider approval',async()=>{
   const {a,staff,db}=setup();
-  a('enroll',{plan:4,phone:'11999999999'});
-  staff('activate',{user:1,active:1});
+  active(db);
   db.exec("INSERT INTO renewals VALUES(1,date('now','start of month','-1 month'))");
   const school=academy(db);
   school.renew();school.renew();
@@ -38,6 +37,9 @@ test('Recurring bills and Pix validate owner, amount and provider approval',asyn
   db.close();
 });
 
+function active(db){
+  db.exec("INSERT INTO enrollment VALUES(1,'11999999999',4,'',0,1)");
+}
 function setup(){
   const db=new DatabaseSync(':memory:');
   db.exec(`CREATE TABLE students(id INTEGER PRIMARY KEY,name TEXT,email TEXT,progress TEXT);
@@ -48,7 +50,8 @@ function setup(){
   return {staff:role(0),a:role(1),b:role(2),db};
 }
 test('Course order, review, unique XP, weekly scores and old progress',()=>{
-  const {a,b}=setup();
+  const {a,b,db}=setup();
+  active(db);
   assert.equal(b('home').xp,10);
   assert.equal(b('home').rank.length,0);
   assert.throws(()=>a('step',{step:1,answer:'test'}));
@@ -68,6 +71,7 @@ test('Course order, review, unique XP, weekly scores and old progress',()=>{
 });
 test('Migration, missions and teacher resources preserve ownership and unique rewards',()=>{
   const {db}=setup();
+  active(db);
   db.exec(`DELETE FROM courseVersion; INSERT INTO rewards VALUES(1,'step3','2024-01-01',20);
     INSERT INTO attempts VALUES(1,3,1,1)`);
   academy(db);
@@ -99,7 +103,8 @@ test('A streak medal survives a break and counts distinct study days',()=>{
   db.close();
 });
 test('Teacher-only operations, task ownership, calendar conflicts and grades',()=>{
-  const {staff,a,b}=setup();
+  const {staff,a,b,db}=setup();
+  active(db);
   assert.throws(()=>a('staff'));
   assert.throws(()=>a('settings',{receiver:'Foo'}));
   staff('assign',{user:1,prompt:'Write a story.'});
@@ -120,7 +125,6 @@ test('Monthly invoices use the enrolled plan even if an older client sends anoth
     const {staff,a}=setup();
     const enrollment=a('enroll',{phone:'61999999999',plan});
     assert.equal(enrollment.plan.monthlyCents,cents);
-    staff('activate',{user:1,active:1});
     staff('invoice',{user:1,due:'2030-02-05',rate:2000});
     assert.equal(a('home').bills[0].cents,cents);
   }
@@ -132,8 +136,7 @@ test('Enrollment, discount, BR Code, private billing and manual settlement',()=>
   staff('coupon',{code:'WELCOME',percent:15});
   a('enroll',request);
   const invoice={user:1,due:'2030-01-05'};
-  assert.throws(()=>staff('invoice',invoice));
-  staff('activate',{user:1,active:1});
+  assert.throws(()=>staff('activate',{user:1,active:1}));
   staff('invoice',invoice);
   assert.throws(()=>staff('invoice',invoice));
   assert.equal(a('home').bills[0].cents,5100);
@@ -150,6 +153,7 @@ test('Enrollment, discount, BR Code, private billing and manual settlement',()=>
   assert.deepEqual(b('home').bills,[]);
   assert.throws(()=>a('paid',{id,paid:1}));
   staff('paid',{id,paid:1});
+  staff('activate',{user:1,active:1});
   assert.equal(a('home').bills[0].paid,1);
   assert.equal(a('home').bills[0].pix,undefined);
 });

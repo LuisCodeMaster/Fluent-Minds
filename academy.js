@@ -65,7 +65,7 @@ function screen(title,sections,active,go) {
   tabs.classList.remove('sidebar','expanded');
   tabs.replaceChildren();
   for(const [key,label] of Object.entries(sections)){
-    const button=addButton(tabs,label,()=>go(key),'');
+    const button=addButton(tabs,sections===clubTabs&&!isPremium()&&premiumTabs.includes(key)?premiumLabel(label):label,()=>go(key),'');
     button.setAttribute('aria-pressed',key===active);
   }
   studio.classList.toggle('wide',sections===clubTabs||sections===staffTabs);
@@ -96,6 +96,7 @@ function bindForm(element,run){
 }
 function updateClub(data){
   club=data;
+  setAccess(data.access);
   const {xp,avatar,streak,steps}=data;
   if(student){
     const {next,total,style,goals,studyDays,week,dailyClaimed}=data;
@@ -121,13 +122,14 @@ async function openClub(tab='path',planChoice){
     if(tab==='plan' && planChoice){
       const select=$('#workspace select[name=plan]');
       if(select)select.value=planChoice;
-      else message.textContent='Você já tem uma matrícula ativa. Fale com o Luis para mudar de plano.';
+      else message.textContent='Você já tem uma matrícula ou cobrança em andamento. Fale com o Luis para mudar de plano.';
     }
   }catch(error){workspace.textContent=error.message;}
 }
 function clubPage(tab){
+  if(!isPremium()&&premiumTabs.includes(tab))return upgrade(clubTabs[tab]);
   screen(clubTabs[tab],clubTabs,tab,clubPage);
-  ({path:showPath,voice:()=>voicePage(0),stats:showStats,work:showWork,plan:showPlan,library,drills,tutor,shop,report,messages:()=>chat()})[tab]();
+  ({path:showPath,voice:voiceMenu,stats:showStats,work:showWork,plan:showPlan,library,drills,tutor,shop,report,messages:()=>chat()})[tab]();
 }
 for(const choice of document.querySelectorAll('.choose-plan')){
   choice.onclick=()=>openClub('plan',choice.dataset.count);
@@ -140,7 +142,11 @@ function showPath(level=Math.min(levelNames.length-1,Math.floor(club.next/30))){
     <h3>${done===count?'Trilha concluída!':'Sua próxima lição'}</h3>
     <progress value="${done}" max="${count}"></progress></div><div class="units"></div>`;
   const head=$('.feature');
-  if(done===count) act(head,'Ver certificado',certificate);
+  if(!isPremium())head.insertAdjacentHTML('beforeend',`<p>Free · Primeiro módulo de cada nível. ${accessText()}</p>`);
+  if(!isPremium()&&club.next>=count){
+    head.querySelector('h3').textContent='Módulos gratuitos concluídos!';
+    act(head,'Desbloquear a trilha completa',()=>clubPage('plan'));
+  }else if(done===count) act(head,'Ver certificado',certificate);
   else act(head,`${club.activities[club.next].title} · ${typesOfPractice[club.next%3]} →`,()=>activity(club.next));
   if(club.review.length) act(head,`Revisar erros (${club.review.length})`,()=>activity(club.review[0]),'minor');
   act(head,'Vídeos, provas e simulados',()=>studyLab(level),'minor');
@@ -153,10 +159,15 @@ function showPath(level=Math.min(levelNames.length-1,Math.floor(club.next/30))){
     const block=document.createElement('div');
     block.className='box unit';
     const hits=club.finished.filter(j=>j>=i&&j<i+3).length;
-    block.innerHTML=`<small>${unit.level} · ${hits===3?'Concluído':!hits&&club.next<i?'Bloqueado':hits+'/3'}</small><h3>${unit.title}</h3>`;
+    block.innerHTML=`<small>${unit.level} · ${unit.locked?'🔒 Premium':hits===3?'Concluído':!unit.prompt?'Bloqueado':hits+'/3'}</small><h3>${unit.title}</h3>`;
+    if(unit.locked){
+      act(block,'Ver planos',()=>clubPage('plan'),'minor');
+      $('.units').append(block);
+      continue;
+    }
     for(let j=i;j<i+3;j++){
       const button=act(block,(club.finished.includes(j)?'✓ ':'')+typesOfPractice[j-i],()=>activity(j),club.next===j?'action':'minor');
-      button.disabled=j!==club.next&&!club.finished.includes(j);
+      button.disabled=!club.activities[j].prompt;
     }
     act(block,'Ver microaula',()=>microLesson(i/3),'minor');
     $('.units').append(block);
@@ -164,6 +175,7 @@ function showPath(level=Math.min(levelNames.length-1,Math.floor(club.next/30))){
 }
 function activity(index) {
   const item=club.activities[index];
+  if(!item?.prompt)return upgrade('Trilha completa');
   screen(`${item.level} · ${typesOfPractice[item.type]}`,{path:'← Trilha'},'',clubPage);
   workspace.innerHTML=`<div class="box exercise"><small>${item.title} · ${index+1}/${club.activities.length}</small>
     ${item.type===0?`<blockquote lang="en">${item.passage}</blockquote>`:''}
@@ -191,7 +203,9 @@ function activity(index) {
     if(result.earned) celebrate(studio);
     if(!result.correct) act(feedback,'Tentar de novo',()=>activity(index));
     else if(club.review.length) act(feedback,'Revisar erro',()=>activity(club.review[0]));
+    else if(!isPremium()&&index%3<2&&club.activities[index+1]?.prompt)act(feedback,'Próxima lição',()=>activity(index+1));
     else if(club.next<club.activities.length) act(feedback,'Próxima lição',()=>activity(club.next));
+    else if(!isPremium())act(feedback,'Continuar no Premium',()=>clubPage('plan'));
     else act(feedback,'Abrir certificado',certificate);
     act(feedback,'Ver trilha',()=>clubPage('path'),'minor');
   }
@@ -213,6 +227,7 @@ function diplomaView(name,issued,code){
     <small>Curso livre · Não atesta proficiência</small></div>`;
 }
 async function certificate(){
+  if(!isPremium())return upgrade('Certificado');
   if(!learning.certificate){
     if(club.steps.length!==club.activities.length)return;
     learning=await campusApi('issue');
@@ -259,7 +274,12 @@ function showStats(){
       ${rank.map((row,i)=>`<div class="line"><span>${i+1}. ${avatars[row.avatar]} ${row.me?'Você':row.alias}</span><strong>${row.points} XP</strong></div>`).join('')||'Conclua uma atividade para entrar no ranking.'}</div>
     <p>Ganhe XP na primeira conclusão: 10 nas atividades básicas, 15 nas conversas e tarefas do Luis, 20 nas lições da trilha.</p>`;
   studyMonth();
-  leaguePanel();
+  if(isPremium())leaguePanel();
+  else{
+    $('#study-calendar').nextElementSibling.remove();
+    $('#closet').innerHTML='<h3>🔒 Acessórios, ranking e duelos</h3>';
+    act($('#closet'),'Conhecer o Premium',()=>clubPage('plan'),'minor');
+  }
   const change=async(op,data)=>{
     updateClub(await academyApi(op,data));
     if(!$('#missions'))return;
@@ -274,7 +294,7 @@ function showStats(){
     const label=period==='day'?'Diária':'Semanal';
     act($('#missions'),`${label} · ${claimed?'Resgatada':'Resgatar +'+bonus+' XP'}`,()=>change('mission',{period})).disabled=claimed||!ready;
   }
-  ['Original','Gravata','Óculos','Coroa'].forEach((label,style)=>{
+  if(isPremium())['Original','Gravata','Óculos','Coroa'].forEach((label,style)=>{
     const cost=[0,50,150,300][style];
     act($('#closet'),label+(xp<cost?` · ${cost} XP`:''),()=>change('dress',{style}),club.style===style?'action':'minor').disabled=xp<cost;
   });
@@ -398,15 +418,17 @@ function showWork(){
 }
 function showPlan(){
   const plan=club.plan;
-  workspace.innerHTML=`<div class="box"><h3>${!plan?'Escolha seu plano':plan.active?'Matrícula ativa':'Aguardando confirmação do Luis'}</h3>
+  const editable=!plan?.active&&(!plan?.bill||plan.suspended);
+  workspace.innerHTML=`<div class="box"><h3>${!plan?'Escolha seu plano':plan.active?'Premium · Matrícula ativa':plan.suspended?'Free · Matrícula suspensa':plan.paid?'Pagamento recebido · Aguardando ativação pelo Luis':plan.bill?'Pague a primeira mensalidade abaixo':'Solicitação enviada · Aguardando cobrança'}</h3>
+    <p>Premium inclui a trilha completa, o tutor, o certificado e as aulas ao vivo. O Luis libera o acesso após conferir o primeiro pagamento.</p>
     ${plan?`<p>${plan.plan} aulas por mês · ${currency(plan.monthlyCents)}/mês ${plan.discount?'(com '+plan.discount+'% de desconto)':''} · WhatsApp ${esc(plan.phone)}</p>`:''}
-    ${plan?.active?'':`<form><label>Plano mensal<select name="plan">${club.plans.map(({lessons,weekly,cents})=>`<option value="${lessons}" ${plan?.plan===lessons?'selected':''}>${weekly} ${weekly===1?'aula':'aulas'}/semana · ${currency(cents)}/mês</option>`).join('')}</select></label>
+    ${!editable?'':`<form><label>Plano mensal<select name="plan">${club.plans.map(({lessons,weekly,cents})=>`<option value="${lessons}" ${plan?.plan===lessons?'selected':''}>${weekly} ${weekly===1?'aula':'aulas'}/semana · ${currency(cents)}/mês</option>`).join('')}</select></label>
       <label>WhatsApp com DDD<input name="phone" type="tel" required maxlength="22" value="${esc(plan?.phone)}"></label>
       <label>Cupom (opcional)<input name="code" maxlength="25" value="${esc(plan?.coupon)}"></label>
       <p>O plano cobre quatro semanas de aulas. A matrícula não gera cobrança automática.</p>
       <button class="action" type="submit">${plan?'Atualizar solicitação':'Solicitar matrícula'}</button></form>`}</div>
     <h3>Mensalidades</h3>${club.renewal?`<p>Renovação mensal · próximo vencimento programado: ${formatDate(club.renewal)}. Sem débito automático.</p>`:''}${club.bills.length?'':'<p>Nenhuma mensalidade emitida.</p>'}`;
-  if(!plan?.active) bindForm($('#workspace form'),async data=>{
+  if(editable) bindForm($('#workspace form'),async data=>{
     updateClub(await academyApi('enroll',data));
     showPlan();
     message.textContent='Solicitação registrada.';

@@ -22,7 +22,7 @@ export async function sendPush(db){
   const {default:push}=await import('web-push');
   const tomorrow=db.prepare("SELECT 1 FROM classes WHERE user=? AND attendance='Agendada' AND substr(slot,1,10)=date('now','-3 hours','+1 day')");
   const practice=db.prepare("SELECT 1 FROM rewards WHERE user=? AND date=date('now','-3 hours')");
-  for(const {user,endpoint,keys} of db.prepare('SELECT * FROM subscriptions').all()){
+  for(const {user,endpoint,keys} of db.prepare('SELECT * FROM subscriptions JOIN enrollment USING(user) WHERE active=1').all()){
     const lesson=tomorrow.get(user);
     if(!lesson&&practice.get(user))continue;
     try{

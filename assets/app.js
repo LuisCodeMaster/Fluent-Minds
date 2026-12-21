@@ -1047,8 +1047,8 @@
       resultMeaning.textContent = data.meaning;
       resultNext.textContent = data.next;
       var material = document.getElementById("levelMaterial");
-      material.href = "media/" + levelKey + ".pdf";
-      material.textContent = "Baixar aula " + levelKey + " (PDF)";
+      material.href = "media/A1.pdf";
+      material.textContent = "Baixar amostra gratuita A1 (PDF)";
       recordScore("level20", score, resultScore);
 
       resultBreakdown.innerHTML = "";

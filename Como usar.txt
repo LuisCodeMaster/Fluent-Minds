@@ -47,7 +47,9 @@ FLUENT MINDS — USO LOCAL NO WINDOWS
 
 7. Painel do professor → Gerenciar escola
    Alunos: veja solicitações de matrícula e o desempenho de cada aluno. Use
-   “Ver desempenho” para ativar a matrícula após combinar os valores.
+   “Ver desempenho” para emitir a primeira mensalidade. Em Mensalidades,
+   confira o Pix no extrato, confirme o recebimento e clique em “Ativar
+   matrícula Premium”. Suspender devolve o acesso Free e preserva o histórico.
    Calendário: selecione o dia, cadastre a aula e marque presença ou falta.
    Tarefas: envie a atividade ao aluno e registre a correção após a resposta.
    Os botões de WhatsApp abrem lembretes prontos para revisão e envio manual.
@@ -57,7 +59,7 @@ FLUENT MINDS — USO LOCAL NO WINDOWS
    +55 e DDD, sem espaços. A escola precisa conferir os dados no aplicativo
    bancário. Alterações no Pix afetam os códigos das cobranças em aberto.
    Crie cupons antes da matrícula. O percentual aceito fica vinculado ao plano.
-   Em “Mensalidades”, escolha uma matrícula ativa e informe o vencimento.
+   Em “Mensalidades”, escolha uma solicitação ou matrícula e informe o vencimento.
    O total é calculado pelo plano e pelo cupom da matrícula. É permitida
    uma cobrança por aluno por mês. O aluno encontra o QR Code e o Pix Copia
    e Cola em “Matrícula”. O Pix é estático. Consulte o extrato e só então

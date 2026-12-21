@@ -29,8 +29,7 @@ scenes.push(...fmCourse.catalog.map(({level,title,dialogs})=>({name:`${level} ·
 $('#try-voice').onclick=async()=>{
   await ready;
   if(student) {
-    await openClub('voice');
-    if(!club||!studio.open) return;
+    return openClub('voice');
   }
   voicePage(sceneIndex);
 };
@@ -58,7 +57,24 @@ function compareWords(expected,spoken){
     ${tips}
     <p>${result.some(w=>w.includes('<mark>'))?'Ouça novamente e repita as palavras destacadas.':'Compare o ritmo da sua gravação com o exemplo.'}</p>`;
 }
-function voicePage(index,turn=0){
+function voiceMenu(){
+  workspace.innerHTML=`<div class="feature">${penguin('study')}<h3>Converse com o Oliver</h3><p>${accessText()}</p>
+    <p>Cada conversa iniciada conta uma vez. Repita as falas quantas vezes quiser.</p>
+    <label>Cenário<select>${scenes.map((s,i)=>`<option value="${i}" ${sceneIndex===i?'selected':''}>${!isPremium()&&i>=3&&(i-3)%10?'🔒 ':''}${esc(s.name)}</option>`).join('')}</select></label></div>`;
+  act(workspace,'Iniciar conversa',()=>voicePage(+workspace.querySelector('select').value));
+}
+async function voicePage(index,turn=0){
+  if(!turn){
+    if(!student&&index!==0)return upgrade('Mais conversas');
+    if(student){
+      if(!isPremium()&&index>=3&&(index-3)%10)return upgrade('Conversação Premium');
+      try{
+        if(index>=3&&!fmCourse.catalog[index-3].dialogs)await loadCourse();
+        setAccess(await academyApi('beginVoice',{scene:index}));
+        if(index>=3)scenes[index].turns=fmCourse.catalog[index-3].dialogs;
+      }catch(e){return upgrade('Conversação',e.message);}
+    }
+  }
   screen('Conversação',student&&club&&learning?clubTabs:{},'voice',clubPage);
   const scene=scenes[index];
   const [line,answer]=scene.turns[turn];
@@ -72,7 +88,7 @@ function voicePage(index,turn=0){
     <audio controls hidden></audio><div id="speech-status" role="status"></div>
     <p>Grave para se ouvir. Para comparar, fale novamente: o navegador pode enviar áudio ao serviço de reconhecimento. A comparação verifica palavras, não fonemas. A escola não armazena o áudio.</p></div>`;
   $('#voice-scenes').innerHTML=`<label>Cenário<select>${scenes.map((s,i)=>`<option value="${i}" ${index===i?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`;
-  $('#voice-scenes select').onchange=e=>voicePage(+e.target.value);
+  $('#voice-scenes select').onchange=e=>{const next=+e.target.value;if(next!==index)voicePage(next);};
   fmVoice.settings($('.box.voice'));
   $('#prompt-audio').onclick=e=>speak(line,e.currentTarget);
   $('#sample').onclick=e=>speak(answer,e.currentTarget);
@@ -119,7 +135,7 @@ function voicePage(index,turn=0){
         record.textContent='Gravar de novo';
         compare.disabled=false;
         status.textContent='Use o player para ouvir sua gravação.';
-        if(services.speech&&student){
+        if(services.speech&&isPremium()){
           const sample=new Blob(chunks,{type:recorder.mimeType});
           act(status,'Enviar a gravação ao Azure para analisar fonemas (EUA)',()=>analyzeVoice(sample,answer,status),'minor');
         }

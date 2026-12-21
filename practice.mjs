@@ -1,5 +1,6 @@
 import {units,activities,normalize,isCurrentExam} from './course.mjs';
 import './conversations.js';
+import {checkAccess,premium} from './access.mjs';
 
 export const catalog=units.map(([level,title,read,listen],i)=>({
   level,title,dialogs:[[globalThis.fmConversations[i][0],read[0]],[globalThis.fmConversations[i][1],listen[0]]]
@@ -31,6 +32,7 @@ export function practice(db){
       sql('INSERT OR REPLACE INTO journals VALUES(?,?,?)').run(d.lesson,d.topic.trim(),d.plan.trim());
       return {};
     }
+    checkAccess(premium(db,user));
     if(d.op==='results')return {
       scores:sql('SELECT exam,best FROM assessments WHERE user=?').all(user).filter(r=>isCurrentExam(r.exam)),speech:history(user),
       matches:sql(`SELECT id,exam,host=? AS owner,a,b FROM duels WHERE (host=? OR guest=?) AND expires>?`).all(user,user,user,Date.now()).filter(r=>isCurrentExam(r.exam))
@@ -41,6 +43,7 @@ export function practice(db){
       sql('DELETE FROM duels WHERE expires<=?').run(Date.now());
       const other=sql('SELECT user FROM referrals WHERE code=? AND user<>?').get(d.code,user);
       check(other,'Código de colega inválido.');
+      checkAccess(premium(db,other.user),'O colega precisa de matrícula ativa para participar.');
       check(!sql('SELECT 1 FROM duels WHERE (host=? AND guest=? OR host=? AND guest=?) AND exam=?').get(user,other.user,other.user,user,d.exam),'Este desafio já está ativo.');
       check(sql('SELECT count(*) n FROM duels WHERE host=?').get(user).n<5,'Limite de cinco desafios por semana.');
       sql('INSERT INTO duels(host,guest,exam,expires) VALUES(?,?,?,?)').run(user,other.user,d.exam,Date.now()+604800000);

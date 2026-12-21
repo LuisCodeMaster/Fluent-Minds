@@ -1,6 +1,7 @@
 import {randomBytes} from 'node:crypto';
 import './words.js';
 import {activities,normalize} from './course.mjs';
+import {premium,checkAccess,consume} from './access.mjs';
 const date=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 const words=globalThis.fmVocabulary.flatMap(unit=>unit[3]);
 const prices=[20,40,60,100];
@@ -78,7 +79,7 @@ export function campus(db){
     if(user===0){
       const counts=[['SELECT count(*) n FROM requests WHERE confirmed=0','pedido de aula','pedidos de aula'],
         ['SELECT count(*) n FROM homework WHERE answer IS NOT NULL AND feedback IS NULL','tarefa para corrigir','tarefas para corrigir'],
-        ['SELECT count(*) n FROM enrollment WHERE active=0','matrícula pendente','matrículas pendentes']];
+        ['SELECT count(*) n FROM enrollment LEFT JOIN admission USING(user) WHERE active=0 AND coalesce(suspended,0)=0','matrícula pendente','matrículas pendentes']];
       for(const [q,single,plural] of counts){const {n}=sql(q).get();if(n)notices.push(n+' '+(n===1?single:plural));}
     }else{
       const n=sql('SELECT count(*) n FROM homework WHERE user=? AND answer IS NULL').get(user).n;
@@ -100,8 +101,17 @@ export function campus(db){
       return row;
     }
     check(Number.isInteger(user),'Entre novamente.');
-    if(op==='alerts')return alerts(user);
+    if(op==='alerts'){
+      if(premium(db,user))return alerts(user);
+      const notices=sql('SELECT due FROM billing WHERE user=? AND paid=0').all(user)
+        .map(b=>'Mensalidade em aberto: '+b.due.split('-').reverse().join('/')+' · Veja Matrícula.');
+      return {notices};
+    }
     const staff=user===0;
+    if(!premium(db,user)){
+      if(op==='record')return {practice:record(user).practice,exams:[],classes:[],groups:[]};
+      checkAccess(op==='drill');
+    }
     const id=staff&&d.user!==undefined?integer(d.user):user;
     if(id)check(sql('SELECT id FROM students WHERE id=?').get(id),'Aluno não encontrado.');
     if(op==='chat'){
@@ -123,11 +133,12 @@ export function campus(db){
         const num=integer(d.num,0,words.length*4-1);
         const [en,pt]=words[Math.floor(num/4)];
         const correct=normalize(text(d.answer,200))===normalize(num%4===0?pt:en);
+        const access=consume(db,user);
         const hits=correct?(sql('SELECT hits FROM practice WHERE user=? AND num=?').get(user,num)?.hits||0)+1:0;
         const due=new Date(Date.parse(date())+86400000*[0,1,3,7,14,30][Math.min(hits,5)]).toISOString().slice(0,10);
         sql('INSERT OR REPLACE INTO practice VALUES(?,?,?,?)').run(user,num,hits,due);
         if(correct)credit(user,'word'+num,2);
-        return {correct,due};
+        return {correct,due,access};
       }
       if(op==='exam'){
         const unit=integer(d.unit,0,globalThis.fmVocabulary.length-1);
@@ -177,7 +188,7 @@ export function campus(db){
         sql('DELETE FROM groupsFM WHERE id=?').run(d.id);
         break;
       case 'groupTask':
-        check(sql('INSERT INTO homework(user,prompt) SELECT user,? FROM members WHERE groupid=?').run(text(d.prompt,1000),integer(d.id)).changes);
+        check(sql('INSERT INTO homework(user,prompt) SELECT user,? FROM members JOIN enrollment USING(user) WHERE groupid=? AND active=1').run(text(d.prompt,1000),integer(d.id)).changes,'A turma não tem matrículas ativas.');
         break;
       case 'meet':
         check(sql('SELECT id FROM classes WHERE id=?').get(integer(d.id)));

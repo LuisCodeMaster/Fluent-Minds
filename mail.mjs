@@ -22,7 +22,7 @@ export async function sendReminders(db,origin){
   const classes=db.prepare("SELECT slot FROM classes WHERE user=? AND substr(slot,1,10)=? AND attendance='Agendada'");
   const bills=db.prepare('SELECT id FROM billing WHERE user=? AND due=? AND paid=0');
   const studied=db.prepare("SELECT 1 FROM rewards WHERE user=? AND date>=date('now','-3 hours','-1 day') AND activity NOT LIKE 'mission%'");
-  for(const row of db.prepare('SELECT id,email FROM students JOIN reminders ON reminders.user=id JOIN confirmed c ON c.user=id').all()){
+  for(const row of db.prepare('SELECT id,email FROM students JOIN reminders ON reminders.user=id JOIN confirmed c ON c.user=id JOIN enrollment e ON e.user=id WHERE e.active=1').all()){
     const events=classes.all(row.id,tomorrow).map(c=>'Aula às '+c.slot.slice(11)+' (Brasília).');
     if(bills.get(row.id,tomorrow))events.push('Sua mensalidade vence amanhã.');
     if(!studied.get(row.id)&&new Date().getUTCDay()===1)events.push('Oliver: que tal reservar cinco minutos para retomar sua trilha de inglês?');

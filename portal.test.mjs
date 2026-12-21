@@ -57,7 +57,7 @@ test('Teacher activation, one-use confirmation, recovery and session revocation'
   await b('login',{...details,password:'New-example-password'});
 });
 test('Books, exams, shop, groups, chats, certificate and reconciliation',async()=>{
-  const {session,outbox}=school();
+  const {session,outbox,db}=school();
   const a=session(),b=session(),admin=session();
   await admin('createTeacher',{...details,secret:'setup'});
   for(const [client,email] of [[a,'student1@example.org'],[b,'student2@example.org']]){
@@ -65,6 +65,7 @@ test('Books, exams, shop, groups, chats, certificate and reconciliation',async()
     await client('confirm',{token:token(outbox.pop())});
     await client('login',{...details,email});
   }
+  db.exec("INSERT INTO enrollment VALUES(1,'61999999999',4,'',0,1),(2,'61999999999',4,'',0,1)");
   const student=(op,d)=>a('campus',{op,...d});
   const teacher=(op,d)=>admin('campus',{op,...d});
   await assert.rejects(student('grade',{grade:90,note:'test'}));
@@ -89,8 +90,6 @@ test('Books, exams, shop, groups, chats, certificate and reconciliation',async()
   for(const [step,item] of activities.entries())await a('academy',{op:'step',step,answer:[item.answer].flat()[0]});
   const {certificate}=await student('issue');
   assert.equal((await session()('campus',{op:'verify',code:certificate.code})).name,'Teste');
-  await a('academy',{op:'enroll',phone:'61999999999',plan:4});
-  await admin('academy',{op:'activate',user:1,active:1});
   await admin('academy',{op:'invoice',user:1,rate:1500,due:'2030-01-10'});
   const entries=[{ref:'E0001',id:1,day:'2030-01-10',amount:5999}];
   assert.equal((await teacher('reconcile',{entries})).matched,0);
@@ -99,7 +98,7 @@ test('Books, exams, shop, groups, chats, certificate and reconciliation',async()
   assert.equal((await teacher('reconcile',{entries})).matched,0);
 });
 test('Only the teacher publishes slots and lessons cannot overlap across midnight',async()=>{
-  const {session}=school();
+  const {session,db}=school();
   const admin=session(),visitor=session();
   await admin('createTeacher',{...details,secret:'setup'});
   await visitor('register',details);
@@ -116,6 +115,8 @@ test('Only the teacher publishes slots and lessons cannot overlap across midnigh
   assert.equal(slots.length,4);
   assert.deepEqual({...slots[0]},{slot,minutes:45});
   const regular={op:'schedule',slot:following+'T00:15',user:1};
+  await assert.rejects(admin('academy',{...regular,slot:following+'T10:00'}),/matrícula ativa/);
+  db.exec("INSERT INTO enrollment VALUES(1,'61999999999',4,'',0,1)");
   await assert.rejects(admin('academy',regular));
   const contact={name:'Visitante',phone:'61999998888'};
   await assert.rejects(visitor('book',{...contact,slot,minutes:30}));
@@ -152,6 +153,19 @@ test('Netlify function: independent invocations persist and retry concurrent reg
   assert.equal(a.status,200);assert.equal(b.status,200);
   const start=await call('start',{},b.headers.get('set-cookie'));
   assert.equal((await start.json()).student.name,'B');
+});
+test('Netlify: acessos simultâneos disputam a última tentativa sem ultrapassar a cota',async()=>{
+  const call=snapshotSession();
+  const first=await call('train');
+  const cookie=first.headers.get('set-cookie').split(';')[0];
+  for(let i=3;i>0;i--)assert.equal((await (await call('train',{},cookie)).json()).exercise,i);
+  const last=await Promise.all([call('train',{},cookie),call('train',{},cookie)]);
+  assert.deepEqual(last.map(r=>r.status).sort(),[200,400]);
+  const login=await call('register',details);
+  const student=login.headers.get('set-cookie');
+  assert.equal((await call('material',{file:'lessons/10.mp4'},student)).status,200);
+  assert.equal((await call('material',{file:'lessons/11.mp4'},student)).status,400);
+  assert.equal((await call('material',{file:'B2.pdf'},student)).status,400);
 });
 test('Two simultaneous visitors cannot reserve the same published slot',async t=>{
   const call=snapshotSession();

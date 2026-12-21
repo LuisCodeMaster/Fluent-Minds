@@ -12,15 +12,15 @@ async function studyLab(level=0){
   act(feature,'Dicionário',()=>wordLab(),'minor');
   act(feature,'Praticar vocabulário',()=>wordLab(true),'minor');
   levelNames.forEach((name,i)=>act(feature.querySelector('.unit-selector'),name,()=>studyLab(i),i===level?'action':'minor'));
-  for(let id=60+level*2;id<62+level*2;id++)act(feature,examName(id),()=>takeExam(id),'minor');
+  for(let id=60+level*2;id<62+level*2;id++)act(feature,(hasFullAccess()?'':'🔒 ')+examName(id),()=>takeExam(id),'minor');
   for(let id=level*10;id<level*10+10;id++){
     const card=document.createElement('section');
     card.innerHTML=`<small>${levelNames[level]} · ${id%10+1}/10</small><h3>${esc(examName(id))}</h3>`;
-    act(card,'Assistir',()=>microLesson(id));
-    act(card,'Prova',()=>takeExam(id),'minor');
+    act(card,hasFullAccess()?'Assistir':id%10===0?'Assistir · Free':'🔒 Premium',()=>microLesson(id));
+    act(card,hasFullAccess()?'Prova':'🔒 Prova',()=>takeExam(id),'minor');
     grid.append(card);
   }
-  if(student&&navigator.onLine){
+  if(isPremium()&&navigator.onLine){
     const result=await practiceApi('results').catch(()=>null);
     for(const r of result?.scores||[]){
       if(Math.floor(r.exam/10)===level)grid.children[r.exam%10].querySelector('small').append(` · Melhor nota ${r.best}/3`);
@@ -28,26 +28,33 @@ async function studyLab(level=0){
     }
   }
 }
-function microLesson(id){
+async function microLesson(id){
+  if(!hasFullAccess()&&(!student||id%10!==0))return upgrade(examName(id));
   practiceScreen(examName(id));
-  const path=`media/lessons/${id}.mp4`;
-  workspace.innerHTML=`<div class="box"><video controls playsinline preload="metadata" src="${path}"></video>
-    <p lang="en">${esc(fmCourse.catalog[id].dialogs[1][1])}</p><p>Ouça, repita e pause para resolver a pergunta.</p></div>`;
+  const path=`lessons/${id}.mp4`;
+  workspace.innerHTML=`<div class="box"><video controls playsinline preload="metadata"></video>
+    <p>Ouça, repita e pause para resolver a pergunta.</p></div>`;
   const box=$('#workspace .box');
-  act(box,'Conversar',()=>voicePage(id+3),'minor');
-  act(box,'Fazer prova',()=>takeExam(id));
-  if('caches' in window)act(box,'Baixar módulo offline',async b=>{
-    const cache=await caches.open('fm-lessons-v1');
-    await cache.add(path);
+  const blob=await attachVideo(box.querySelector('video'),path);
+  if(!blob)return;
+  if(navigator.onLine)act(box,'Conversar',()=>voicePage(id+3),'minor');
+  act(box,hasFullAccess()?'Fazer prova':'🔒 Prova Premium',()=>takeExam(id));
+  if('caches' in window&&isPremium()&&navigator.onLine)act(box,'Baixar módulo offline',async b=>{
+    await loadCourse();
+    const cache=await caches.open(offlineKey);
+    const prefix='saved/'+student.code+'/';
+    await cache.put(prefix+path,new Response(blob));
+    await cache.put(prefix+'course',Response.json(fmCourse));
     await fmVoice.preload();
-    if(student)localStorage.fmOfflineUser=student.code;
-    b.textContent='Disponível offline';
+    localStorage.fmOfflineUser=student.code;
+    localStorage.fmAccessUntil=Date.now()+86400000;
+    b.textContent='Disponível offline por 24 horas';
   },'minor');
   act(workspace,'← Módulos',()=>studyLab(Math.floor(id/10)),'minor');
 }
 function pendingKey(code){return 'fmExam:'+code;}
 async function syncPending(){
-  if(!student||!navigator.onLine)return;
+  if(!isPremium()||!navigator.onLine)return;
   localStorage.fmOfflineUser=student.code;
   const key=pendingKey(student.code);
   const pending=JSON.parse(localStorage.getItem(key)||'{}');
@@ -71,9 +78,14 @@ async function syncPending(){
 addEventListener('online',async()=>{
   if(!online)return;
   try{
-    if(!student&&localStorage.fmOfflineUser){
+    if(localStorage.fmOfflineUser){
       const state=await api('start');
-      if(state.student?.code!==localStorage.fmOfflineUser)return;
+      if(state.student?.code!==localStorage.fmOfflineUser||state.student?.access?.tier!=='Premium'){
+        clearPrivate();
+        student=state.student;
+        if(studio.open)studio.close();
+        return;
+      }
       student=state.student;
       Object.assign(services,{google:state.google,push:state.push,speech:state.speech});
     }
@@ -83,7 +95,9 @@ addEventListener('online',async()=>{
 function correctionsMarkup(result){
   return result.corrections.map((r,i)=>`<p><b>${i+1}. ${r.ok?'✓':'Revisar'} · ${esc(r.answer)}</b><br>${esc(r.hint)}</p>`).join('');
 }
-function takeExam(exam){
+async function takeExam(exam){
+  if(!hasFullAccess())return upgrade('Provas e simulados');
+  await loadCourse();
   practiceScreen(examName(exam));
   const start=exam<60?exam*3:(exam-60)*15;
   const items=fmCourse.items.slice(start,start+(exam<60?3:15));
@@ -167,7 +181,15 @@ async function wordLab(quiz=false){
     }
     const correct=Math.floor(Math.random()*4);
     [options[0],options[correct]]=[options[correct],options[0]];
-    options.forEach((label,i)=>act(box,label,b=>{
+    let counted=false;
+    options.forEach((label,i)=>act(box,label,async b=>{
+      if(!counted){
+        if(box.dataset.wait)return;
+        box.dataset.wait='1';
+        if(!await useExercise()||!box.isConnected)return;
+        delete box.dataset.wait;
+        counted=true;
+      }
       if(i!==correct){b.textContent='Tente novamente · '+label;return;}
       localStorage.setItem(key,++pos);
       box.innerHTML=`${penguin('happy')}<h3>${esc(word)} · ${esc(meanings.join(', '))}</h3>`;

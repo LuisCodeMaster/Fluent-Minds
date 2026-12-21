@@ -2,7 +2,7 @@ const staffTabs={roster:'Alunos',groups:'Turmas',calendar:'Calendário',assignme
 let schoolData,selectedUser,selectedDay=dateBR();
 const person=id=>schoolData.students.find(s=>s.id===id);
 const personName=id=>esc(person(id)?.name);
-const optionsForStudents=(list=schoolData.students)=>list.map(s=>`<option value="${s.id}" ${s.id===selectedUser?'selected':''}>${esc(s.name)} · ${esc(s.email)}</option>`).join('');
+const optionsForStudents=(list=activeStudents())=>list.map(s=>`<option value="${s.id}" ${s.id===selectedUser?'selected':''}>${esc(s.name)} · ${esc(s.email)}</option>`).join('');
 const activeStudents=()=>schoolData.students.filter(s=>s.plan?.active);
 function reminder(phone,text){
   if(!phone) return '';
@@ -35,7 +35,7 @@ function roster(){
   const people=schoolData.students;
   workspace.innerHTML=`<div class="feature"><small>Visão geral</small>
     <h3>${people.length} ${people.length===1?'cadastro':'cadastros'} · ${activeStudents().length} ${activeStudents().length===1?'matrícula ativa':'matrículas ativas'}</h3>
-    <p>${people.filter(s=>s.plan&&!s.plan.active).length} solicitações de matrícula · ${people.flatMap(s=>s.tasks).filter(t=>t.answer&&!t.feedback).length} tarefas para corrigir</p>
+    <p>${people.filter(s=>s.plan&&!s.plan.active&&!s.plan.suspended).length} solicitações de matrícula · ${people.flatMap(s=>s.tasks).filter(t=>t.answer&&!t.feedback).length} tarefas para corrigir</p>
     </div><label>Pesquisar aluno<input id="find" type="search" placeholder="Nome ou e-mail"></label><div id="people"></div>`;
   const render=()=>{
     const list=$('#people');
@@ -43,7 +43,7 @@ function roster(){
     for(const s of people.filter(s=>(s.name+' '+s.email).toLowerCase().includes($('#find').value.toLowerCase()))){
       const row=document.createElement('div');
       row.className='box';
-      row.innerHTML=`<small>${s.plan?.active?'Matrícula ativa':s.plan?'Matrícula solicitada':'Cadastro gratuito'}</small>
+      row.innerHTML=`<small>${s.plan?.active?'Premium':s.plan?.suspended?'Free · Matrícula suspensa':s.plan?'Matrícula solicitada':'Cadastro gratuito'}</small>
         <h3>${avatars[s.avatar]} ${esc(s.name)}</h3><p>${esc(s.email)} · ${s.xp} XP · ${s.steps.length}/${s.total} na trilha</p>`;
       act(row,'Ver desempenho',()=>studentDetail(s),'minor');
       list.append(row);
@@ -74,15 +74,18 @@ function studentDetail(s){
       ${s.scores.map(r=>`<p>${esc(examName(r.exam))} · ${r.best}/${r.exam<60?3:15} ${r.best<(r.exam<60?3:12)?'· Revisar':''}</p>`).join('')}</details>`:''}
     ${speechHistory(s.speech)}${classes.filter(c=>c.topic||c.plan).map(journalMarkup).join('')}</div>
     <div class="box"><h3>Escrita básica</h3>${tasks.map((prompt,i)=>`<p><strong>${esc(prompt)}</strong><br>${esc(p['task'+i]||'Pendente')}</p>`).join('')}</div>`;
-  if(plan) act($('#workspace .box'),plan.active?'Suspender matrícula':'Ativar matrícula',async()=>{
+  if(plan&&!plan.active)$('#workspace .box').insertAdjacentHTML('beforeend',`<p>${plan.suspended?'Suspensa · ':''}${plan.paid?'Recebimento confirmado. Você pode liberar o Premium.':plan.bill?'Aguardando pagamento. Confira a cobrança em Mensalidades.':'Emita a primeira cobrança em Mensalidades.'}</p>`);
+  if(plan&&(plan.active||plan.paid)) act($('#workspace .box'),plan.active?'Suspender matrícula':'Ativar matrícula Premium',async()=>{
     if(plan.active&&!confirm('Suspender esta matrícula?'))return;
     await manage('activate',{user:s.id,active:plan.active?0:1},'roster');
   });
-  act(workspace,'Criar tarefa',()=>staffPage('assignments'));
-  act(workspace,'Agendar aula',()=>staffPage('calendar'),'minor');
-  if(plan?.active)act(workspace,'Emitir mensalidade',()=>staffPage('finance'),'minor');
+  if(plan?.active){
+    act(workspace,'Criar tarefa',()=>staffPage('assignments'));
+    act(workspace,'Agendar aula',()=>staffPage('calendar'),'minor');
+  }
+  if(plan)act(workspace,plan.bill&&!plan.active?'Ver pagamento':'Emitir mensalidade',()=>staffPage('finance'),'minor');
   act(workspace,'Boletim e histórico',()=>studentReport(s),'minor');
-  act(workspace,'Conversar',()=>chat(s),'minor');
+  if(plan?.active)act(workspace,'Conversar',()=>chat(s),'minor');
 }
 function assignments(){
   const people=schoolData.students;
@@ -105,6 +108,7 @@ function assignments(){
     <label>Instruções<textarea rows="3" required maxlength="1000" name="prompt"></textarea></label>
     <button class="action" type="submit">Enviar tarefa</button></form><h3>Atividades enviadas</h3>`);
   bindForm($('#assign'),data=>manage('assign',data,'assignments','Tarefa enviada.'));
+  if(!activeStudents().length)$('#assign').textContent='Ative uma matrícula para enviar novas tarefas.';
   const list=people.flatMap(s=>s.tasks).sort((a,b)=>b.id-a.id);
   if(!list.length) workspace.append('Nenhuma tarefa criada.');
   for(const t of list){
@@ -223,7 +227,7 @@ function calendar(){
       message.textContent='Agenda atualizada.';
     }catch{if(grid.isConnected)message.textContent='Agenda sem conexão. Use Atualizar dados.';}
   });
-  if(!schoolData.students.length)return;
+  if(!activeStudents().length)return;
   const box=document.createElement('form');
   box.className='box';
   box.innerHTML=`<h3>Agendar aula</h3><label>Aluno<select name="user">${optionsForStudents()}</select></label>
@@ -232,17 +236,19 @@ function calendar(){
   bindForm(box,data=>manage('schedule',{user:data.user,slot:selectedDay+'T'+data.time,minutes:+data.minutes},'calendar','Aula agendada.'));
 }
 function finance(){
-  const list=activeStudents();
+  const list=schoolData.students.filter(s=>s.plan&&(s.plan.active||!s.plan.bill));
   workspace.innerHTML=`<p>${schoolData.automaticPix?'Pix Mercado Pago · confirmação automática.':schoolData.settings?'Pix configurado. Confirme os pagamentos somente após conferir o extrato.':'Configure o Pix em “Pix e cupons” para liberar os códigos de pagamento.'}</p>
     ${list.length?`<form class="box"><h3>Nova mensalidade</h3><label>Matrícula<select name="user">${optionsForStudents(list)}</select></label>
       <label>Vencimento<input type="date" name="due" required></label>
       <p id="amount" aria-live="polite"></p><label><input type="checkbox" name="renew"> Repetir todo mês, do dia 1 ao 28. Emitir 7 dias antes do vencimento, sem débito automático.</label>
-      <button type="submit" class="action">Salvar cobrança</button></form><div id="renewals"></div>`:'<p>Ative a matrícula de um aluno para emitir mensalidades.</p>'}
+      <button type="submit" class="action">Salvar cobrança</button></form><div id="renewals"></div>`:'<p>Novas solicitações sem cobrança aparecerão aqui.</p>'}
     <h3>Cobranças</h3>`;
   if(list.length){
     const form=$('#workspace form');
     const preview=()=>{
       const p=person(+form.elements.user.value).plan;
+      form.elements.renew.disabled=!p.active;
+      if(!p.active)form.elements.renew.checked=false;
       $('#amount').textContent=`${p.plan} aulas${p.discount?` · ${p.discount}% de desconto`:''} · Total: ${currency(p.monthlyCents)}`;
     };
     preview();form.oninput=preview;
@@ -259,6 +265,7 @@ function finance(){
     row.innerHTML=`<small>${bill.paid?'Pago':bill.due<dateBR()?'Vencida':'Em aberto'} · ${formatDate(bill.due)}</small>
       <h3>${esc(s.name)} · ${currency(bill.cents)}</h3>
       ${bill.paid?'':reminder(s.plan.phone,`Olá, ${s.name}! A mensalidade da Fluent Minds de ${currency(bill.cents)} vence em ${formatDate(bill.due)}. Você encontra os dados em Área do aluno → Matrícula. Se já pagou, desconsidere.`)}`;
+    if(!s.plan.active&&s.plan.bill===bill.id&&bill.paid)act(row,'Ativar matrícula Premium',()=>manage('activate',{user:s.id,active:1},'finance','Premium liberado.'));
     act(row,bill.paid?'Reabrir':'Confirmar recebimento',async()=>{
       if(confirm(bill.paid?'Reabrir cobrança?':'Você já conferiu o recebimento no banco?'))await manage('paid',{id:bill.id,paid:bill.paid?0:1},'finance');
     },'minor');

@@ -3,19 +3,20 @@ $('#offline-study').onclick=()=>offlineStudy();
 function offlineStudy(level=0,position=0,hits=0){
   const [name,title,,words]=vocabularyUnits[level];
   const [word,translation,sentence]=words[position];
-  screen('Treino offline',{},'',null);
+  screen('Treino de vocabulário',{},'',null);
   workspace.innerHTML=`<div class="box"><small>Prática livre · sem XP</small>
     <label>Nível<select id="free-level">${vocabularyUnits.map(([n],i)=>`<option value="${i}" ${level===i?'selected':''}>${n}</option>`).join('')}</select></label>
     <h3>${name} · ${title}</h3><p>${position+1}/${words.length} · ${hits} acertos</p>
     <blockquote lang="en">${sentence.replace(new RegExp('\\b'+word+'\\b','i'),'_____')}</blockquote>
     <form><label>Complete em inglês: ${translation}<input name="answer" required autocomplete="off"></label>
     <button class="action" type="submit">Conferir</button></form><div id="free-result" role="status"></div>
-    <p>O treino fica disponível após a primeira visita online. Para ouvir sem conexão, use uma voz já carregada neste dispositivo.</p></div>`;
+    <p>${hasFullAccess()?'Para estudar sem conexão, baixe uma microaula com a voz escolhida. O acesso offline dura 24 horas.':'Use a internet para validar sua cota diária. O Premium inclui módulos offline.'}</p></div>`;
   $('#free-level').onchange=e=>offlineStudy(+e.target.value);
   const result=$('#free-result');
-  act(workspace,'Microaulas e provas offline',()=>studyLab(level),'minor');
+  act(workspace,hasFullAccess()?'Microaulas e provas offline':'Explorar microaulas',()=>studyLab(level),'minor');
   const form=$('#workspace form');
-  bindForm(form,({answer})=>{
+  bindForm(form,async({answer})=>{
+    if(!await useExercise()||!form.isConnected)return;
     const correct=answer.trim().toLowerCase()===word.toLowerCase();
     const score=hits+Number(correct),end=position===words.length-1;
     form.remove();
@@ -39,10 +40,14 @@ function unitSelector(callback){
 function library(){
   const [level,title,tip,words]=vocabularyUnits[unitIndex];
   workspace.innerHTML=`<div class="box"><small>Videoaula · ${level}</small><h3>${title}</h3>
-    <video controls preload="metadata" playsinline src="media/${level}.mp4"></video>
-    <p>${tip}</p><a class="action" href="media/${level}.pdf" download>Baixar apostila PDF</a></div>
+    ${isPremium()?'<video controls preload="metadata" playsinline></video>':''}
+    <p>${tip}</p>${level==='A1'?'<a class="action" href="media/A1.pdf" download>Baixar apostila PDF</a>':''}</div>
     <div class="box"><h3>Dicionário interativo</h3><p>Pesquise nos quatro níveis ou revise os termos da aula.</p><input type="search" id="dictionary" aria-label="Procurar palavra" placeholder="Em inglês ou português"><div id="terms"></div></div>`;
   unitSelector(library);
+  const lesson=$('#workspace .box');
+  if(isPremium())attachVideo(lesson.querySelector('video'),level+'.mp4').catch(e=>message.textContent=e.message);
+  else act(lesson,'Assistir à microaula Free',()=>microLesson(unitIndex*10));
+  if(level!=='A1')act(lesson,(isPremium()?'':'🔒 ')+'Baixar apostila PDF',()=>downloadBook(level));
   act($('#workspace .box'),'Microaulas e simulados',()=>studyLab(unitIndex),'minor');
   act($('#workspace .box'),'Dicionário ampliado',()=>wordLab(),'minor');
   const render=()=>{
@@ -82,7 +87,7 @@ function drills(){
     act(box,done?'Continuar':'Começar',()=>exerciseSet(numbers.sort((a,b)=>Number(learning.practice.some(p=>p.num===a&&p.hits))-Number(learning.practice.some(p=>p.num===b&&p.hits)))));
     $('.units').append(box);
   });
-  act($('#exam'),'Fazer prova',examPage);
+  act($('#exam'),isPremium()?'Fazer prova':'🔒 Prova Premium',examPage);
 }
 async function syncStudy(){
   [learning,club]=await Promise.all([campusApi('record'),academyApi('home')]);
@@ -101,6 +106,7 @@ function exerciseSet(numbers,index=0){
   }
   bindForm($('#workspace form'),async data=>{
     const answer=await campusApi('drill',{num,...data});
+    setAccess(answer.access);
     const target=$('#result');
     if(!target)return;
     $('#workspace form').remove();
@@ -115,6 +121,7 @@ function exerciseSet(numbers,index=0){
   });
 }
 function examPage(){
+  if(!isPremium())return upgrade('Provas');
   const unit=unitIndex;
   const [level,,,words]=vocabularyUnits[unit];
   screen('Prova · '+level,{drills:'← Exercícios'},'',clubPage);
@@ -168,6 +175,7 @@ async function useAI(label){
     loadingEngine=(async()=>{
       const adapter=await navigator.gpu.requestAdapter();
       if(!adapter)throw new Error('Não foi possível usar a GPU. Verifique a aceleração gráfica.');
+      await api('material',{file:'tutor'});
       const {CreateMLCEngine}=await import('./web-llm.js');
       const precision=adapter.features.has('shader-f16')?'q4f16':'q4f32';
       return CreateMLCEngine(`Qwen2.5-1.5B-Instruct-${precision}_1-MLC`,{
@@ -184,7 +192,7 @@ function tutor(){
   workspace.innerHTML=`<div class="feature">${penguin('study')}
     <small>Seu plano de hoje</small><h3>${next.level} · ${next.title}</h3>
     <p>5 min: ${due?'revise '+due+' termos pendentes':'ouça a videoaula do módulo'}. 10 min: ${club.review.length?'refaça '+club.review.length+' lições com erros':'pratique '+typesOfPractice[next.type].toLowerCase()}. 5 min: grave sua resposta em uma conversa.</p></div>
-    <div class="box"><h3>Oliver, seu pinguim tutor</h3><p>O tutor de IA é gratuito e opcional. O primeiro uso baixa cerca de 1,2 GB neste navegador. É preciso ter WebGPU e memória disponível. As respostas podem conter erros.</p><div id="model"></div><p role="status" id="loading-model"></p></div>`;
+    <div class="box"><h3>Oliver, seu pinguim tutor</h3><p>O tutor de IA está incluído no Premium. O primeiro uso baixa cerca de 1,2 GB neste navegador. É preciso ter WebGPU e memória disponível. As respostas podem conter erros.</p><div id="model"></div><p role="status" id="loading-model"></p></div>`;
   const host=$('#model');
   const focus=club.review[0]??Math.min(club.next,club.activities.length-1);
   const unit=Math.floor(focus/3);
@@ -203,6 +211,7 @@ function tutor(){
     tutorVoice(form);
     form.elements.mode.onchange=()=>{history.length=0;log.replaceChildren();};
     bindForm(form,async({question,mode})=>{
+      await api('material',{file:'tutor'});
       const prompt=`You are Oliver, the FluentMinds penguin mascot and a friendly English tutor for a Brazilian learner. Mode: ${mode}. For conversation, answer in English and ask a follow-up question. Otherwise respond in Brazilian Portuguese with examples in English. In corrections give an improved version and explain mistakes. For pronunciation give stress and sound tips from written words, never claim to hear audio. Learning context: ${next.level}, ${next.title}, ${due} words due, ${club.review.length} errors. Stay within A1 through B2 and adapt examples to the learner. Keep responses brief.`;
       const ask=document.createElement('div'),reply=document.createElement('div');
       ask.className='mine';ask.textContent=question;reply.textContent='Pensando…';log.append(ask,reply);

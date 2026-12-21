@@ -5,5 +5,6 @@
 [build.environment]
   NODE_VERSION = "24"
 [functions]
+  included_files = ["_premium/**"]
   node_bundler = "esbuild"
   external_node_modules = ["nodemailer", "@netlify/blobs", "google-auth-library", "web-push"]

@@ -81,6 +81,8 @@ function renderReviews(reviews) {
 const ready=online ? api('start').then(data=>{
   services.google=data.google;services.speech=data.speech;services.push=data.push;
   student=data.student;
+  guestAccess=data.guest;
+  if(!isPremium()||localStorage.fmOfflineUser!==student?.code)clearPrivate();
   if(student)syncPending().catch(()=>{});
   teacherReady=data.teacher;
   mailEnabled=data.mail;
@@ -133,22 +135,22 @@ function placementSummary(p){
   if('level20' in p)return `${testLevelForScore(p.level20)} · ${p.level20}/20`;
   return 'level' in p?`${levelName(p.level)} · ${p.level}/12`:'Teste pendente';
 }
-function studyPlan(mistakes){
+function studyPlan(mistakes,list){
   const topics=[
     ['Apresentações e rotina','Apresente-se e descreva a rotina de outra pessoa. Observe a diferença entre “I am” e “she is”.',0],
     ['Passado, quantidades e comparações','Conte como foi sua última viagem. Compare dois meios de transporte e os preços das passagens.',1],
     ['Experiências e hipóteses','Explique desde quando trabalha em um projeto e o que faria com mais tempo.',2],
     ['Estruturas avançadas','Imagine um prazo futuro. Complete “By Friday, I will have…” com três tarefas que terá concluído.',2]
   ].map(([name,tip,lesson],i)=>{
-    const items=questions.slice(i*3,i*3+3);
-    return {name,tip,lesson,hits:items.filter(q=>!mistakes.includes(q)).length};
-  });
-  const focus=topics.reduce((a,b)=>b.hits<a.hits?b:a);
+    const items=questions.slice(i*3,i*3+3).filter(q=>list.includes(q));
+    return {name,tip,lesson,total:items.length,hits:items.filter(q=>!mistakes.includes(q)).length};
+  }).filter(t=>t.total);
+  const focus=topics.reduce((a,b)=>b.hits/b.total<a.hits/a.total?b:a);
   const next=mistakes.length?focus.lesson:2;
   const report=document.createElement('div');
   report.className='study-report';
-  report.innerHTML=topics.map(({name,hits})=>`<div><span>${name}</span><strong>${hits}/3</strong>
-    <progress aria-label="${name}" value="${hits}" max="3"></progress></div>`).join('')+
+  report.innerHTML=topics.map(({name,hits,total})=>`<div><span>${name}</span><strong>${hits}/${total}</strong>
+    <progress aria-label="${name}" value="${hits}" max="${total}"></progress></div>`).join('')+
     `<h3>${mistakes.length?'Prioridade: '+focus.name:'Desafio extra'}</h3>
      <p>${mistakes.length?focus.tip:'Você acertou todas! Tente remarcar uma reunião em inglês e justificar a mudança sem ler as opções.'}</p>`;
   content.append(report);
@@ -156,14 +158,18 @@ function studyPlan(mistakes){
 }
 function quiz(daily=false) {
   const date=dateBR();
-  const list=daily?[challenges[new Date(date).getUTCDay()]]:questions;
+  const remaining=online?(student?.access??guestAccess)?.exercise:5-Number(localStorage.getItem('fmDemo:'+date));
+  const list=daily?[challenges[new Date(date).getUTCDay()]]:questions.slice(0,remaining||questions.length);
   let score=0,index=0;
   const mistakes=[];
   function show() {
     const [prompt,options,right,tip]=list[index];
     view(daily?'Desafio de '+formatDate(date):`Questão ${index+1} de ${list.length}`,
       `<progress aria-label="Perguntas respondidas" max="${list.length}" value="${index}"></progress><h3 lang="en">${prompt}</h3><div class="options"></div><p role="status"></p>`);
-    options.forEach((option,i)=>addButton($('.options'),option,()=>{
+    options.forEach((option,i)=>addButton($('.options'),option,async()=>{
+      const group=$('.options');
+      for(const b of group.children)b.disabled=true;
+      if(!await useExercise()||!group.isConnected)return;
       const correct=i===right;
       if(correct) score++;
       else mistakes.push(list[index]);
@@ -182,7 +188,7 @@ function quiz(daily=false) {
     const message=daily?'Volte amanhã para outro desafio.':'Estimativa de gramática e vocabulário. A fala e a compreensão oral são avaliadas em aula.';
     view(daily?'Desafio concluído':'Treino por tema',`<h3>${score} de ${list.length} pontos</h3><p>${daily?message:'Confira quais temas praticar a seguir.'}</p>`);
     if(daily)saveProgress('day'+date,score);
-    if(!daily)studyPlan(mistakes);
+    if(!daily)studyPlan(mistakes,list);
     if(mistakes.length){
       const review=document.createElement('details');
       review.innerHTML=`<summary>Revisar erros (${mistakes.length})</summary>`+
@@ -384,7 +390,7 @@ function login(register=false,after=dashboard) {
 async function logout() {
   try {
     await api('logout');
-    localStorage.removeItem('fmOfflineUser');
+    clearPrivate();
     student=null;
     club=null;
     learning=null;
@@ -400,6 +406,7 @@ const tasks=[
   'Escreva um e-mail curto em inglês propondo uma nova data para uma reunião.'
 ];
 function task(index) {
+  if(!isPremium())return upgrade('Tarefas escritas');
   const key='task'+index;
   view(`Tarefa ${index+1}`,`<form><label>${tasks[index]}<textarea rows="6" minlength="5" maxlength="800" required name="answer"></textarea></label>
     <button type="submit" class="button">Salvar resposta</button></form>`);
@@ -455,7 +462,7 @@ function dashboard() {
   const game=student.game;
   const completed=course.filter(item=>item.done).length+game.completed;
   const total=course.length+game.total;
-  const next=game.completed<game.total?{name:game.nextTitle,open:async()=>{
+  const next=game.next<game.total?{name:game.nextTitle,open:async()=>{
     await openClub('path');
     if(studio.open&&club?.next<club?.total)activity(club.next);
   }}:course.find(item=>!item.done)||daily;
@@ -481,6 +488,8 @@ function dashboard() {
     <button id="identity"><span>${avatars[game.avatar]}</span> Nível ${1+Math.floor(game.xp/100)} · ${game.xp} XP <strong>🔥 ${game.streak} ${game.streak===1?'dia':'dias'}</strong>${icon('right')}</button>
     <div class="xp-track"><progress aria-label="Progresso no nível atual" max="100" value="${game.xp%100}"></progress>
       <button id="see-awards">${icon('trophy')} Conquistas · ${100-game.xp%100} XP para subir de nível</button></div>
+    <div class="access-summary"><strong>Plano ${esc(student.access.tier)}</strong>
+      <p id="allowance">${accessText()}</p><button id="access-plan">${isPremium()?'Minha matrícula':'Conhecer o Premium'} →</button></div>
     <div id="quick-links"></div>
     <div class="pulse-grid">
       <section><small>Últimos sete dias · XP</small>${chart(game)}</section>
@@ -508,10 +517,11 @@ function dashboard() {
   panel.querySelector('.back-home')?.remove();
   $('#greeting').textContent='Olá, '+student.name+'!';
   $('#resume').onclick=next.open;
+  $('#access-plan').onclick=()=>openClub('plan');
   $('#edit-goals').onclick=()=>openClub('stats');
   $('#next-class').onclick=()=>openClub('work');
   $('#see-awards').onclick=$('#identity').onclick=()=>openClub('stats');
-  for(const [key,label] of Object.entries(clubTabs)) addButton($('#quick-links'),label,()=>openClub(key),'');
+  for(const [key,label] of Object.entries(clubTabs)) addButton($('#quick-links'),!isPremium()&&premiumTabs.includes(key)?premiumLabel(label):label,()=>openClub(key),'');
   decorateMenu($('#quick-links'),clubTabs);
   drawNotices($('#identity'));
   for(const item of [...exercises,daily,...writing]){
@@ -543,7 +553,7 @@ function review() {
 $('#review').onclick=async()=>{await ready;review();};
 function teacherPanel(data) {
   student=null;
-  localStorage.removeItem('fmOfflineUser');
+  clearPrivate();
   const dayLabel=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Sao_Paulo'}).format(new Date());
   const todayCount=data.scheduled.length+data.requests.filter(r=>r.confirmed&&r.slot.slice(0,10)===dateBR()).length;
   view('Painel do professor',`<div id="quick-links-teacher"></div>

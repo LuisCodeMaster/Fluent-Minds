@@ -6,6 +6,7 @@ import {pixGateway} from './pix.mjs';
 import {accounts} from './accounts.mjs';
 import {practice} from './practice.mjs';
 import {activities} from './course.mjs';
+import {access,checkAccess,consume,material,premium,visitor} from './access.mjs';
 import {pushConfig,subscribe,assessSpeech} from './services.mjs';
 
 const limits=new Map();
@@ -47,7 +48,7 @@ const profile = id => {
   if(!query('SELECT 1 FROM referrals WHERE user=?').get(id))
     query('INSERT INTO referrals(user,code) VALUES(?,?)').run(id,randomBytes(9).toString('hex'));
   const {code}=query('SELECT code FROM referrals WHERE user=?').get(id);
-  return {name:row.name,code,invites:query('SELECT count(*) n FROM referrals WHERE invited=?').get(id).n,
+  return {name:row.name,code,access:access(db,id),invites:query('SELECT count(*) n FROM referrals WHERE invited=?').get(id).n,
     progress:JSON.parse(row.progress),game:school.summary(id)};
 };
 const dashboard = () => ({
@@ -97,6 +98,9 @@ async function api(action, data, req, res) {
     limits.set(ip,[...recent,Date.now()]);
   }
   school.renew();
+  if(action==='material')return material(db,user,data);
+  if(action==='train')return consume(db,user,'exercise',user===undefined?visitor(req,res,origin):'u'+user);
+  if(action==='speech'||action==='subscribe')checkAccess(premium(db,user)&&user>0);
   if(action==='practice'){
     const result=lab.handle(user,data);
     if(data.op==='journal')account.audit('Registro da aula',data.lesson);
@@ -118,6 +122,7 @@ async function api(action, data, req, res) {
   }
   if(action==='pix')return data.prepare===true?gateway.prepare(user,data.id):gateway.payment(user,data.id,data.create===true);
   if(action==='start') return {
+    guest:user===undefined?access(db,user,visitor(req,res,origin)):undefined,
     teacher:!!query('SELECT id FROM teacher').get(),staffSession:user===0,mail:!!mail,google:account.google,
     push:pushConfig()?.publicKey,speech:!!(process.env.SPEECH_REGION&&process.env.SPEECH_KEY),
     student:user ? profile(user) : null,
@@ -249,6 +254,7 @@ async function api(action, data, req, res) {
     requireValue(max && Number.isInteger(value) && value>=0 && value<=max,'Resultado inválido.');
     student.progress[key]=value;
   }
+  if(/^task/.test(key))checkAccess(premium(db,user));
   school.credit(user,key,value);
   query('UPDATE students SET progress=? WHERE id=?').run(JSON.stringify(student.progress),user);
   return profile(user);

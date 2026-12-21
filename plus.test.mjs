@@ -20,6 +20,46 @@ function setup(t,mail){
   }
   return {db,device};
 }
+function active(db,user=1){
+  db.prepare("INSERT INTO enrollment VALUES(?,'61999999999',4,'',0,1)").run(user);
+}
+test('Visitante e Free: limites, pagamento, ativação e suspensão sem perder XP',async t=>{
+  const {db,device}=setup(t);
+  const a=device(),teacher=device();
+  for(let i=4;i>=0;i--)assert.equal((await a('train')).exercise,i);
+  await assert.rejects(a('train'),/Limite/);
+  await assert.rejects(a('material',{file:'lessons/0.mp4'}));
+  await teacher('createTeacher',{...details,secret:'setup'});
+  await a('register',details);
+  const run=(op,d)=>a('academy',{op,...d});
+  const manage=(op,d)=>teacher('academy',{op,user:1,...d});
+  const home=await run('home');
+  assert.equal(home.access.exercise,10);
+  assert.deepEqual(home.activities.flatMap((q,i)=>q.prompt?[i]:[]),[0,30,60,90]);
+  await assert.rejects(run('step',{step:3,answer:'x'}),/Premium/);
+  for(const file of ['course','tutor','lessons/1.mp4','B2.pdf'])await assert.rejects(a('material',{file}),/Premium/);
+  assert.ok((await a('material',{file:'lessons/30.mp4'})).bytes);
+  for(let i=0;i<3;i++)await run('beginVoice',{scene:0});
+  await assert.rejects(run('beginVoice',{scene:0}),/Limite/);
+  await run('voice',{scene:0});
+  await assert.rejects(run('voice',{scene:0}));
+  await run('step',{step:90,answer:'x'});
+  for(let i=0;i<9;i++)await a('train');
+  await assert.rejects(a('campus',{op:'drill',num:0,answer:'x'}),/Limite/);
+  await run('enroll',{phone:'61999999999',plan:4});
+  await manage('invoice',{due:'2030-02-05'});
+  await assert.rejects(manage('activate',{active:1}));
+  await assert.rejects(run('enroll',{phone:'61999999999',plan:12}));
+  await manage('paid',{id:1,paid:1});
+  assert.equal((await run('home')).access.tier,'Free');
+  await manage('activate',{active:1});
+  assert.equal((await a('train')).tier,'Premium');
+  assert.ok((await a('material',{file:'B2.pdf'})).bytes.startsWith('JVBER'));
+  await manage('activate',{active:0});
+  assert.equal((await run('home')).xp,15);
+  await assert.rejects(a('practice',{op:'results'}),/Premium/);
+  await assert.rejects(a('material',{file:'course'}),/Premium/);
+});
 function env(t,name,value){
   const old=process.env[name];
   process.env[name]=value;
@@ -46,13 +86,18 @@ test('Professor: segundo fator de uso único, auditoria e revogação de outro n
   await a('agenda');
 });
 test('Provas: catálogo público sem gabarito, correção, XP único e primeiro resultado do duelo',async t=>{
-  const {device}=setup(t);
+  const {device,db}=setup(t);
   const a=device(),b=device();
   const alice=await a('register',details);
   const bob=await b('register',{...details,email:'b@example.org',ref:alice.code});
   assert.equal((await a('start')).student.invites,1);
   const data=JSON.parse(readFileSync('assets/catalog.js','utf8').split('=').slice(1).join('=').trim().slice(0,-1));
-  assert.deepEqual(data.catalog,catalog);
+  assert.equal(data.catalog.filter(u=>u.dialogs).length,4);
+  assert.ok(data.items.every(q=>!q.prompt));
+  active(db);active(db,2);
+  const course=await a('material',{file:'course'});
+  assert.deepEqual(course.catalog,catalog);
+  assert.ok(course.items.every(q=>q.prompt&&!('answer' in q)&&!('hint' in q)));
   assert.equal(data.items.length,120);
   assert.ok(data.items.every(q=>!('answer' in q)&&!('hint' in q)));
   const words=JSON.parse(readFileSync('assets/practice-words.json'));
@@ -79,6 +124,7 @@ test('A1–B2: mantém XP anterior sem incluir módulos retirados na trilha, nos
   const {db,device}=setup(t);
   const a=device();
   await a('register',details);
+  active(db);
   db.exec(`INSERT INTO rewards VALUES(1,'step120','2026-01-01',20);
     INSERT INTO attempts VALUES(1,120,1,1);
     INSERT INTO assessments VALUES(1,40,3),(1,68,15),(1,67,12);
@@ -100,7 +146,8 @@ test('A1–B2: mantém XP anterior sem incluir módulos retirados na trilha, nos
   assert.ok((await a('campus',{op:'issue'})).certificate.code);
 });
 test('Diário da aula: só o professor publica e só o aluno da turma recebe',async t=>{
-  const {device}=setup(t);
+  const {device,db}=setup(t);
+  active(db);
   const a=device(),b=device(),teacher=device();
   await a('register',details);
   await b('register',{...details,email:'b@example.org'});
@@ -112,6 +159,7 @@ test('Diário da aula: só o professor publica e só o aluno da turma recebe',as
   assert.equal((await a('academy',{op:'home'})).classes[0].topic,'Travel');
   assert.equal((await b('academy',{op:'home'})).classes.length,0);
   await teacher('academy',{op:'unschedule',id:1});
+  active(db,2);
   await teacher('academy',{op:'schedule',user:2,slot:'2035-02-01T17:00',minutes:45});
   assert.equal((await b('academy',{op:'home'})).classes[0].topic,null);
 });
@@ -119,6 +167,7 @@ test('Recuperação: preserva progresso, invalida sessões e recusa arquivo corr
   const {db,device}=setup(t);
   const student=device();
   await student('register',details);
+  active(db);
   await student('academy',{op:'voice',scene:42});
   const dir=mkdtempSync(join(tmpdir(),'fm-recovery-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));

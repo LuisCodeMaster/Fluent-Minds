@@ -1,4 +1,5 @@
 import {activities,normalize,units,isCurrentExam} from './course.mjs';
+import {access,checkAccess,consume,dayBR,premium,previewStep,previewUnit,setupAccess} from './access.mjs';
 
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 const shift=(day,n)=>new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
@@ -76,6 +77,7 @@ export function academy(db) {
     }
   }
   const query=sql=>db.prepare(sql);
+  setupAccess(db);
   // Each former three-step module is now the first unit of its 30-step level.
   if(!query('SELECT 1 FROM courseVersion WHERE version=2').get()){
     db.exec('BEGIN IMMEDIATE');
@@ -144,7 +146,8 @@ export function academy(db) {
     }
     const steps=events.filter(e=>/^step\d+$/.test(e.activity)&&Number(e.activity.slice(4))<activities.length);
     const finished=steps.map(e=>Number(e.activity.slice(4)));
-    const next=activities.findIndex((_,index)=>!finished.includes(index));
+    const full=premium(db,id);
+    const next=activities.findIndex((_,index)=>(full||previewStep(index))&&!finished.includes(index));
     const monday=shift(now,-((new Date(now).getUTCDay()+6)%7));
     const goals=query('SELECT daily,weekly FROM goals WHERE user=?').get(id)||{daily:20,weekly:4};
     const studyDays=Object.keys(days).filter(d=>d>=monday&&d<=now).length;
@@ -158,12 +161,12 @@ export function academy(db) {
       week:Array.from({length:7},(_,i)=>{const date=shift(now,i-6);return {date,xp:days[date]||0};}),
       steps:steps.map(e=>e.date),
       voices:events.filter(e=>e.activity.startsWith('voice')&&Number(e.activity.slice(5))<units.length+3).map(e=>e.activity),
-      review:query('SELECT step FROM attempts WHERE user=? AND review=1 AND step<? ORDER BY step').all(id,activities.length).map(r=>r.step)
+      review:query('SELECT step FROM attempts WHERE user=? AND review=1 AND step<? ORDER BY step').all(id,activities.length).map(r=>r.step).filter(i=>full||previewStep(i))
     };
   }
   function summary(id) {
     const {steps,review,voices,...stats}=score(id);
-    const nextClass=query("SELECT slot FROM classes WHERE user=? AND attendance='Agendada' AND slot>=? ORDER BY slot LIMIT 1").get(id,brasiliaNow());
+    const nextClass=premium(db,id)&&query("SELECT slot FROM classes WHERE user=? AND attendance='Agendada' AND slot>=? ORDER BY slot LIMIT 1").get(id,brasiliaNow());
     return {...stats,completed:steps.length,nextClass:nextClass?.slot,nextTitle:activities[stats.next]?.title};
   }
   const info=()=>query('SELECT * FROM paymentInfo WHERE id=1').get();
@@ -172,7 +175,8 @@ export function academy(db) {
   // Mensalidade em centavos para quatro semanas de aulas.
   const plans=[1,2,3].map(weekly=>({weekly,lessons:weekly*4,cents:weekly*6000}));
   function enrollment(id){
-    const row=query('SELECT * FROM enrollment WHERE user=?').get(id);
+    const row=query(`SELECT e.*,a.bill,a.suspended,b.paid FROM enrollment e LEFT JOIN admission a ON a.user=e.user
+      LEFT JOIN billing b ON b.id=a.bill WHERE e.user=?`).get(id);
     if(!row)return;
     const plan=plans.find(p=>p.lessons===row.plan);
     return {...row,monthlyCents:Math.round(plan.cents*(100-row.discount)/100)};
@@ -201,13 +205,15 @@ export function academy(db) {
       .map(row=>({alias:`Aluno ${row.user}`,me:row.user===id,points:row.points,avatar:row.avatar||0}));
     const settings=info();
     const progress=score(id);
-    return {...progress,rank,tasks:tasks(id),classes:lessons(id),plans,plan:enrollment(id),
-      resources:query(`SELECT id,title,body,prompt,EXISTS(SELECT 1 FROM rewards WHERE user=? AND activity='extra'||resources.id) AS done FROM resources ORDER BY id DESC`).all(id),
+    const full=premium(db,id);
+    return {...progress,access:access(db,id),rank:full?rank:[],tasks:full?tasks(id):[],classes:full?lessons(id):[],plans,plan:enrollment(id),
+      resources:full?query(`SELECT id,title,body,prompt,EXISTS(SELECT 1 FROM rewards WHERE user=? AND activity='extra'||resources.id) AS done FROM resources ORDER BY id DESC`).all(id):[],
       automaticPix:!!process.env.MP_ACCESS_TOKEN,
       renewal:query('SELECT due FROM renewals WHERE user=?').get(id)?.due,
       bills:bills(id).map(b=>({...b,...(settings&&!process.env.MP_ACCESS_TOKEN&&!b.paid?{pix:pix(settings,b),receiver:settings.receiver}:{})})),
-      activities:activities.map(({answer,hint,...activity},i)=>i===progress.next||progress.finished.includes(i)?activity:
-        {title:activity.title,level:activity.level,type:activity.type})};
+      activities:activities.map(({answer,hint,...activity},i)=>
+        (full||previewStep(i))&&(i===progress.next||progress.finished.includes(i)||(!full&&(i%30===0||progress.finished.includes(i-1))))?activity:
+        {title:activity.title,level:activity.level,type:activity.type,locked:!full&&!previewStep(i)})};
   }
   function staff() {
     return {
@@ -228,14 +234,18 @@ export function academy(db) {
   }
   function studentAction(user,data) {
     const {op}=data;
+    const full=premium(db,user);
+    if(['extra','submit','dress'].includes(op))checkAccess(full);
     if(op==='step') {
       const index=number(data.step,0,activities.length-1);
       const item=activities[index];
       const progress=score(user);
-      check(index===progress.next||progress.finished.includes(index),'Termine a lição anterior.');
+      checkAccess(full||previewStep(index));
+      check(index===progress.next||progress.finished.includes(index)||(!full&&(index%30===0||progress.finished.includes(index-1))),'Termine a lição anterior.');
       const answers=[item.answer].flat();
       const correct=answers.some(a=>normalize(a)===normalize(field(data.answer,500)));
       const review=progress.review.includes(index);
+      consume(db,user);
       query(`INSERT INTO attempts VALUES(?,?,?,?) ON CONFLICT(user,step) DO UPDATE SET
         mistakes=mistakes+excluded.mistakes,review=excluded.review`).run(user,index,+!correct,+!correct);
       const earned=correct && reward(user,'step'+index,20)?20:0;
@@ -262,7 +272,17 @@ export function academy(db) {
       check(item,'Aula indisponível.');
       const correct=normalize(field(data.answer,300))===normalize(item.solution);
       return {correct,earned:correct&&reward(user,'extra'+item.id,15)?15:0,state:learner(user)};
-    }else if(op==='voice') reward(user,'voice'+number(data.scene,0,units.length+2),15);
+    }else if(op==='beginVoice'||op==='voice'){
+      const scene=number(data.scene,0,units.length+2);
+      checkAccess(full||scene<3||previewUnit(scene-3));
+      if(op==='beginVoice'){
+        const state=consume(db,user,'voice');
+        if(!full)query('INSERT OR REPLACE INTO voicePass VALUES(?,?,?)').run(user,scene,dayBR());
+        return state;
+      }
+      checkAccess(full||query('DELETE FROM voicePass WHERE user=? AND scene=? AND day=?').run(user,scene,dayBR()).changes,'Inicie a conversa novamente.');
+      reward(user,'voice'+scene,15);
+    }
     else if(op==='avatar') query('INSERT OR REPLACE INTO portraits VALUES(?,?)').run(user,number(data.avatar,0,7));
     else if(op==='submit') {
       const id=number(data.id,1,1e9);
@@ -270,6 +290,8 @@ export function academy(db) {
       reward(user,'work'+id,15);
     } else if(op==='enroll') {
       check(!enrollment(user)?.active,'Sua matrícula já está ativa.');
+      const old=enrollment(user);
+      check(!old?.bill||old.suspended,'Já existe uma cobrança para esta solicitação. Fale com o Luis para alterar o plano.');
       const code=data.code?field(data.code,25).toUpperCase():'';
       const discount=code?query('SELECT percent FROM discounts WHERE code=?').get(code)?.percent:0;
       check(discount!==undefined,'Cupom não encontrado.');
@@ -278,6 +300,7 @@ export function academy(db) {
       const plan=number(data.plan,4,12);
       check(plans.some(p=>p.lessons===plan));
       query('INSERT OR REPLACE INTO enrollment(user,phone,plan,coupon,discount) VALUES(?,?,?,?,?)').run(user,phone,plan,code,discount);
+      query('INSERT OR REPLACE INTO admission(user) VALUES(?)').run(user);
     } else check(op==='home');
     return learner(user);
   }
@@ -287,6 +310,7 @@ export function academy(db) {
     const target=()=>{
       const user=number(data.user,1,1e9);
       check(query('SELECT id FROM students WHERE id=?').get(user),'Selecione um aluno.');
+      if(op==='assign'||op==='schedule')check(premium(db,user),'Selecione uma matrícula ativa.');
       return user;
     };
     if(op==='publish'){
@@ -313,8 +337,12 @@ export function academy(db) {
       check(query('UPDATE classes SET attendance=? WHERE id=?').run(data.status,id()).changes);
     } else if(op==='unschedule') query('DELETE FROM classes WHERE id=?').run(id());
     else if(op==='activate'){
-      check(query('UPDATE enrollment SET active=? WHERE user=?').run(number(data.active,0,1),target()).changes);
-      if(!Number(data.active))query('DELETE FROM renewals WHERE user=?').run(target());
+      const user=target(),active=number(data.active,0,1),plan=enrollment(user);
+      check(plan&&plan.active!==active,'Atualize a matrícula.');
+      if(active)check(plan.paid,'Emita a primeira mensalidade e confirme o recebimento antes de ativar o Premium.');
+      query('UPDATE enrollment SET active=? WHERE user=?').run(active,user);
+      query('INSERT INTO admission(user,suspended) VALUES(?,?) ON CONFLICT(user) DO UPDATE SET suspended=excluded.suspended').run(user,1-active);
+      if(!active)query('DELETE FROM renewals WHERE user=?').run(user);
     }else if(op==='renew'){
       const user=target();
       if(!data.due)query('DELETE FROM renewals WHERE user=?').run(user);
@@ -336,17 +364,19 @@ export function academy(db) {
       query('INSERT OR REPLACE INTO paymentInfo VALUES(1,?,?,?)').run(key,postal(data.receiver,25),postal(data.city,15));
     } else if(op==='invoice') {
       const user=target(),plan=enrollment(user);
-      check(plan?.active,'Ative a matrícula primeiro.');
+      check(plan&&(plan.active||!plan.bill),'Não há solicitação disponível para cobrança.');
       const due=day(data.due);
       check(!query('SELECT id FROM billing WHERE user=? AND substr(due,1,7)=?').get(user,due.slice(0,7)),'Já existe uma mensalidade nesse mês.');
       const cents=plan.monthlyCents;
       check(cents>0,'Total inválido.');
-      query('INSERT INTO billing(user,due,cents) VALUES(?,?,?)').run(user,due,cents);
+      const bill=query('INSERT INTO billing(user,due,cents) VALUES(?,?,?)').run(user,due,cents);
+      if(!plan.active)query('INSERT OR REPLACE INTO admission(user,bill) VALUES(?,?)').run(user,bill.lastInsertRowid);
     } else if(op==='paid'||op==='void'){
       check(!query('SELECT 1 FROM pixOrders WHERE bill=? AND provider IS NOT NULL').get(id()),'Este Pix está vinculado ao Mercado Pago. Verifique o pagamento no provedor.');
       if(op==='void')check(query('DELETE FROM billing WHERE id=? AND paid=0').run(id()).changes);
       else{
         const paid=number(data.paid,0,1);
+        if(!paid)check(!query('SELECT 1 FROM admission a JOIN enrollment e ON a.user=e.user WHERE a.bill=? AND e.active=1').get(id()),'Suspenda a matrícula antes de reabrir o pagamento de ativação.');
         check(query('UPDATE billing SET paid=? WHERE id=? AND paid<>?').run(paid,id(),paid).changes);
       }
     }

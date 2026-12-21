@@ -38,6 +38,7 @@
   <script defer src="assets/clips.js"></script>
   <script defer src="assets/audio.js"></script>
   <script defer src="assets/catalog.js"></script>
+  <script defer src="access.js"></script>
   <script defer src="plus.js"></script>
   <script defer src="site.js"></script>
   <script defer src="school.js"></script>
@@ -215,17 +216,17 @@
       <small>Recursos gratuitos</small><h2>Estude no seu <em>ritmo.</em></h2>
       <div class="steps">
         <article><svg><use href="#target"/></svg><h3>Teste de nível grátis</h3><p>Responda a 20 perguntas, veja seu nível de A1 a B2 e revise cada resposta.</p><a class="button" href="teste.html">Fazer o teste <svg><use href="#arrow"/></svg></a></article>
-        <article><svg><use href="#cards-icon"/></svg><h3>Flashcards</h3><p>Ouça a frase e vire o cartão para conferir a tradução.</p><button class="button cards">Revisar palavras <svg><use href="#arrow"/></svg></button><button class="link" id="offline-study">Praticar offline · A1 a B2</button></article>
+        <article><svg><use href="#cards-icon"/></svg><h3>Flashcards</h3><p>Ouça a frase e vire o cartão para conferir a tradução.</p><button class="button cards">Revisar palavras <svg><use href="#arrow"/></svg></button><button class="link" id="offline-study">Treino e módulos offline · A1 a B2</button></article>
         <article><svg><use href="#calendar"/></svg><h3>Desafio do dia</h3><p>Resolva a questão de <span id="today"></span> e volte amanhã para outra.</p><button class="button daily">Começar desafio <svg><use href="#arrow"/></svg></button></article>
       </div>
       <div id="niveis" class="study-levels">
         <h3>Material de estudo por nível</h3>
-        <p>Escolha um tema para baixar a aula em PDF.</p>
+        <p>Baixe a amostra A1. As demais apostilas estão incluídas nos três planos Premium.</p>
         <div>
           <a download href="media/A1.pdf"><strong>A1</strong>Primeiros encontros</a>
-          <a download href="media/A2.pdf"><strong>A2</strong>Uma viagem de trem</a>
-          <a download href="media/B1.pdf"><strong>B1</strong>Histórias e planos</a>
-          <a download href="media/B2.pdf"><strong>B2</strong>Argumentos e decisões</a>
+          <a href="#planos" data-book="A2"><strong>A2</strong>Uma viagem de trem 🔒</a>
+          <a href="#planos" data-book="B1"><strong>B1</strong>Histórias e planos 🔒</a>
+          <a href="#planos" data-book="B2"><strong>B2</strong>Argumentos e decisões 🔒</a>
         </div>
       </div>
       <div class="campus-tour" id="plataforma">
@@ -255,7 +256,12 @@
     </section>
     <section class="block" id="planos">
       <small>Planos e mensalidades</small><h2>Escolha seu <em>ritmo de estudo.</em></h2>
-      <p>Cada aula custa R$ 15. A mensalidade cobre quatro semanas de aulas.</p>
+      <p>Cada aula custa R$ 15. A mensalidade cobre quatro semanas de aulas e inclui o acesso Premium.</p>
+      <div class="access-options">
+        <article><h3>Visitante</h3><p>Teste de nível, aula demonstrativa, PDF A1 e 5 exercícios por dia neste navegador.</p><a href="teste.html">Testar meu nível →</a></article>
+        <article><h3>Free · R$ 0</h3><p>Primeiro módulo e uma microaula por nível, 10 exercícios e 3 conversas por dia. Salve seu progresso e ganhe XP.</p><button id="free-access">Começar grátis →</button></article>
+        <article><h3>Premium</h3><p>Todos os módulos, apostilas, provas, tutor, estudo offline, certificado e aulas com o Luis. Liberação após pagamento e ativação pelo professor.</p></article>
+      </div>
       <div id="plan-picker" role="group" aria-label="Comparar frequência de aulas">
         <button data-plan="4">1 por semana</button><button data-plan="8">2 por semana</button><button data-plan="12">3 por semana</button>
       </div><p id="plan-advice" aria-live="polite"></p>
@@ -312,7 +318,7 @@
       <details><summary>Como salvo minhas atividades?</summary><p>Crie uma conta na área do aluno e entre antes de praticar. Lá você encontra pontuação, tarefas escritas e materiais para baixar.</p></details>
       <details><summary>Como ouço a pronúncia?</summary><p>Use “Ouvir” nas atividades ou nos cartões. Ative o som e uma voz em inglês nas configurações de fala do dispositivo.</p></details>
       <details><summary>Como confirmo ou altero uma aula?</summary><p>Escolha uma vaga em “Agendar aula experimental”, informe seu nome e WhatsApp e confirme. A reserva vale quando aparecer “Aula confirmada!”. Para mudar a data, fale com o Luis pelo WhatsApp.</p></details>
-      <details><summary>Como funciona a matrícula?</summary><p>Na área do aluno, abra Matrícula, escolha o plano e informe seu WhatsApp e cupom, se tiver. Após a confirmação do Luis, a mensalidade fica disponível nessa mesma tela. Você pode acompanhar o pagamento e imprimir o recibo por lá.</p></details>
+      <details><summary>Como funciona a matrícula?</summary><p>Na área do aluno, abra Matrícula, escolha o plano e informe seu WhatsApp e cupom, se tiver. Luis emite a primeira mensalidade nessa mesma tela. Após conferir o pagamento, ele ativa o Premium. Você pode acompanhar os pagamentos e imprimir recibos por lá.</p></details>
       <details><summary>O que está incluído na mensalidade?</summary><p>As aulas ao vivo, o acesso à área do aluno com trilha de estudos, exercícios, videoaulas e materiais em PDF, além das tarefas com correção e do certificado de conclusão das atividades.</p></details>
       <details><summary>Quais são as formas de pagamento?</summary><p>O pagamento é feito por Pix. Quando o professor emitir a mensalidade, o QR Code aparecerá na área do aluno. A matrícula não gera cobrança automática.</p></details>
       <details><summary>O que diz o certificado?</summary><p>Ele registra a conclusão das atividades da trilha de prática da Fluent Minds. Os módulos usam temas de A1 a B2. O certificado não comprova proficiência nesses níveis.</p></details>

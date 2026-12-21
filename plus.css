@@ -1,4 +1,11 @@
 body{font-kerning:normal}
+.access-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;margin:26px 0;text-align:left}
+.access-options article,.access-summary{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.access-options article:last-child,.access-summary{background:var(--soft)}
+.access-options h3{font-size:19px;margin:0}
+.access-options p,.access-summary p{font-size:15px;line-height:1.55;margin:10px 0}
+.access-summary{margin:16px 0}
+.access-options a,.access-options button,.access-summary button{font-size:15px;font-weight:750;color:var(--blue)}
 .dark{color-scheme:dark}
 .dark .box,.dark .pulse-grid section,.dark .topics a{border-color:#3b4364}
 .dark :is(input,select,textarea):not([type=radio],[type=checkbox]){background:#151b35;color:#f6f7ff;border-color:#535d87}

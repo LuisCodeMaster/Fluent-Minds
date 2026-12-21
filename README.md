@@ -6,7 +6,10 @@ O site, a área do aluno e o painel do professor usam a mesma API e a mesma sess
 
 - Em **Trilha → Vídeos, provas e simulados**, há 40 microaulas de 24 segundos, duas trocas de fala por unidade, 40 revisões com três questões e dois simulados por nível. As avaliações reutilizam as atividades da trilha, sem certificação de proficiência. A primeira aprovação com pelo menos 80% concede XP.
 - **Oficina de palavras**: 1.200 questões de tradução com progresso local e dicionário FreeDict de 9.834 entradas. Consulte `assets/freedict-license.txt`. A seleção prioriza palavras frequentes (lista de referência: https://github.com/oprogramador/most-common-words-by-language). Traduções automáticas de exercícios podem ter mais de um sentido; revise o vocabulário antes de usá-lo em avaliações formais.
-- Baixe cada microaula com a voz escolhida antes de ficar offline. A última tentativa pendente de cada prova fica no navegador até a sincronização com a mesma conta. No GitHub Pages, a prática é livre, sem conta ou nota; reservas e matrículas seguem pelo WhatsApp.
+- Visitante: teste, demonstração, PDF A1 e 5 exercícios por navegador/dia. Free: primeiro módulo e uma microaula por nível, 10 exercícios e 3 conversas iniciadas por conta/dia. A contagem reinicia à meia-noite de Brasília. No GitHub Pages, o limite é local, sem conta ou nota; reservas e matrículas seguem pelo WhatsApp.
+- Premium: em Mensalidades, emita a primeira cobrança para a solicitação. Confira o Pix no extrato, confirme o recebimento e clique em Ativar matrícula Premium. A confirmação integrada também exige ativação pelo professor. Suspender mantém XP e histórico. O atraso de mensalidades posteriores não suspende automaticamente.
+- No Premium, baixe a microaula com a voz escolhida para estudar offline por até 24 horas. A última tentativa pendente de cada prova fica no navegador até a sincronização com a mesma conta. Sair da conta remove o cache privado. Arquivos já salvos pelo aluno não podem ser recolhidos.
+- Publique apenas `dist`. O servidor entrega `_premium` pela API após validar a sessão. Um repositório público expõe os arquivos-fonte e o histórico independentemente desses controles; use armazenamento privado para material confidencial.
 - **Conquistas** mostra ligas semanais e desafios de sete dias. Compartilhe o código em **Indicar um amigo**. Em **Dispositivos e segurança**, encerre outras sessões.
 - **Professor**: indicadores de visitas, contas, reservas, ativações e receita mensal projetada; registros de aula compartilhados no calendário, erros por aluno e histórico administrativo. Visitas contam sessões de aba, não visitantes únicos.
 
@@ -42,7 +45,7 @@ Na primeira utilização, clique em **Painel do professor** no rodapé. Use o c�
 - São 40 módulos de três atividades (leitura, escuta e escrita), com 30 atividades por nível de A1 a B2. O progresso da trilha anterior é migrado ao abrir o banco. Certificados existentes continuam disponíveis em Boletim.
 - Em Conquistas, ajuste as metas, resgate bônus e escolha acessórios do Oliver. O calendário mostra os dias de prática e as aulas. Bônus não contam para alcançar a próxima meta.
 - Em Tarefas, o professor publica uma aula com exercício corrigido por resposta exata ou envia tarefas individuais. Aulas publicadas aparecem em Agenda e tarefas.
-- Em Conversação e nos ditados, escolha sotaque e velocidade. Os quatro pacotes de 288 trechos foram sintetizados com Kokoro-82M v1.0. O pacote de cada voz é carregado no primeiro uso. Textos novos do tutor usam a síntese do navegador. Após a primeira visita online e a instalação do service worker, use Recursos gratuitos → Praticar offline para revisar 48 termos sem registrar XP.
+- Em Conversação e nos ditados, escolha sotaque e velocidade. Os quatro pacotes de 288 trechos foram sintetizados com Kokoro-82M v1.0. O pacote de cada voz é carregado no primeiro uso. Textos novos do tutor usam a síntese do navegador. Em Recursos gratuitos → Treino e módulos offline, revise 48 termos sem registrar XP. O uso offline é Premium.
 
 ## Cobranças e lembretes
 

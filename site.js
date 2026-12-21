@@ -137,8 +137,15 @@ function practice() {
     answers.replaceChildren();
     actions.replaceChildren();
     let retry=false;
+    let counted=false;
     options.forEach((option,i)=>{
-      const button=addButton(answers,option,()=>{
+      const button=addButton(answers,option,async()=>{
+        if(!counted){
+          for(const b of answers.children)b.disabled=true;
+          if(!await useExercise()||!button.isConnected)return;
+          counted=true;
+          for(const b of answers.children)b.disabled=false;
+        }
         button.disabled=true;
         if(i!==right){
           retry=true;
