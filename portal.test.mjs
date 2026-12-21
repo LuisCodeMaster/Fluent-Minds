@@ -9,9 +9,11 @@ const origin='https://example.test';
 function school(){
   const db=new DatabaseSync(':memory:');
   const outbox=[];
+  let connections=0;
   const api=backend(db,{origin,secret:'setup',mail:(to,title,body)=>outbox.push({to,title,body})});
   const session=()=>{
-    const req={headers:{},socket:{remoteAddress:'127.0.0.1'}};
+    const ipIndex=++connections;
+    const req={headers:{},socket:{remoteAddress:`127.0.${Math.floor(ipIndex/250)}.${ipIndex%250}`}};
     return (action,body={})=>api(action,body,req,{setHeader:(key,cookie)=>req.headers.cookie=cookie});
   };
   return {session,outbox,db};
@@ -166,6 +168,62 @@ test('Netlify: acessos simultâneos disputam a última tentativa sem ultrapassar
   assert.equal((await call('material',{file:'lessons/10.mp4'},student)).status,200);
   assert.equal((await call('material',{file:'lessons/11.mp4'},student)).status,400);
   assert.equal((await call('material',{file:'B2.pdf'},student)).status,400);
+});
+test('Google entra na mesma conta quando o e-mail confere e preserva progresso',async t=>{
+  const {OAuth2Client}=await import('google-auth-library');
+  const saved={id:process.env.GOOGLE_CLIENT_ID,secret:process.env.GOOGLE_CLIENT_SECRET};
+  const original={getToken:OAuth2Client.prototype.getToken,verify:OAuth2Client.prototype.verifyIdToken};
+  let reply;
+  OAuth2Client.prototype.getToken=async()=>({tokens:{id_token:'stub'}});
+  OAuth2Client.prototype.verifyIdToken=async()=>({getPayload:()=>reply});
+  t.after(()=>{
+    OAuth2Client.prototype.getToken=original.getToken;
+    OAuth2Client.prototype.verifyIdToken=original.verify;
+    for(const [k,v] of [['GOOGLE_CLIENT_ID',saved.id],['GOOGLE_CLIENT_SECRET',saved.secret]])
+      if(v===undefined)delete process.env[k];else process.env[k]=v;
+  });
+  process.env.GOOGLE_CLIENT_ID='test-id';process.env.GOOGLE_CLIENT_SECRET='test-secret';
+  const {session,outbox,db}=school();
+  const a=session();
+  const password={name:'Ana',email:'ana@example.org',password:'Example-only-123'};
+  await a('register',password);
+  await a('confirm',{token:token(outbox.pop())});
+  await a('login',password);
+  await a('progress',{key:'perfect',value:3});
+  await a('logout');
+  const enter=async(email,sub,expectNonce)=>{
+    reply={email,email_verified:true,sub,name:'Google',nonce:expectNonce};
+    const client=session();
+    const flow=await client('google');
+    reply.nonce=flow.nonce;
+    if(expectNonce===false)reply.nonce='errado';
+    return client('google',{code:'ok',nonce:flow.nonce});
+  };
+  await assert.rejects(enter('ana@example.org','sub-ana',false));
+  reply={email:'ana@example.org',email_verified:true,sub:'sub-ana',name:'Google',nonce:'x'};
+  const client=session();
+  const flow=await client('google');
+  reply.nonce=flow.nonce;
+  const profile=await client('google',{code:'ok',nonce:flow.nonce});
+  assert.equal(profile.name,'Ana');
+  assert.equal(db.prepare("SELECT count(*) n FROM students WHERE email='ana@example.org'").get().n,1);
+  assert.equal(db.prepare("SELECT s.email FROM identities i JOIN students s ON s.id=i.user WHERE i.sub='sub-ana'").get().email,'ana@example.org');
+  // Same Google identity and the original password both return to the same account.
+  reply.nonce=(await session()('google')).nonce;
+  assert.equal((await session()('google',{code:'ok',nonce:reply.nonce})).progress.perfect,3);
+  const again=session();
+  await again('login',password);
+  assert.equal((await again('progress',{key:'cards',value:1})).progress.perfect,3);
+  // An unconfirmed password sign-up is claimed by the verified Google owner.
+  const unconfirmed=session();
+  await unconfirmed('register',{...password,email:'bia@example.org',name:'Bia'});
+  const claimed=await enter('bia@example.org','sub-bia',undefined);
+  assert.equal(claimed.name,'Bia');
+  await assert.rejects(session()('login',{...password,email:'bia@example.org'}));
+  // A different Google e-mail still creates a new account.
+  const fresh=await enter('novo@example.org','sub-novo',undefined);
+  assert.equal(fresh.name,'Google');
+  assert.equal(db.prepare("SELECT count(*) n FROM students WHERE email='novo@example.org'").get().n,1);
 });
 test('Two simultaneous visitors cannot reserve the same published slot',async t=>{
   const call=snapshotSession();

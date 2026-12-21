@@ -64,11 +64,24 @@ export function accounts(db,{mail,origin}){
     const known=sql('SELECT user FROM identities WHERE sub=?').get(profile.sub);
     if(known)return known.user;
     const email=profile.email.toLowerCase();
-    check(!sql('SELECT 1 FROM students WHERE email=?').get(email),'Este e-mail já tem cadastro. Use a senha da escola.');
-    const id=sql('INSERT INTO students(name,email,salt,hash) VALUES(?,?,?,?)')
-      .run((profile.name||'Aluno').slice(0,60),email,random(),randomBytes(64)).lastInsertRowid;
-    sql('INSERT INTO identities VALUES(?,?)').run(profile.sub,id);
-    sql('INSERT INTO confirmed VALUES(?)').run(id);
+    const existing=sql('SELECT id FROM students WHERE email=?').get(email);
+    let id;
+    if(existing){
+      // Google confirmed this e-mail: keep the same account, progress and password.
+      id=existing.id;
+      if(mail&&!sql('SELECT user FROM confirmed WHERE user=?').get(id)){
+        // An unconfirmed sign-up can be pre-registered by someone else. Google proves
+        // ownership of the address, so claim it and retire any password set earlier.
+        sql('UPDATE students SET salt=?,hash=? WHERE id=?').run(random(),randomBytes(64).toString('hex'),id);
+        sql('DELETE FROM sessions WHERE user=?').run(id);
+        sql('INSERT OR IGNORE INTO confirmed VALUES(?)').run(id);
+      }
+    }else{
+      id=sql('INSERT INTO students(name,email,salt,hash) VALUES(?,?,?,?)')
+        .run((profile.name||'Aluno').slice(0,60),email,random(),randomBytes(64)).lastInsertRowid;
+      sql('INSERT OR IGNORE INTO confirmed VALUES(?)').run(id);
+    }
+    sql('INSERT OR IGNORE INTO identities VALUES(?,?)').run(profile.sub,id);
     return id;
   }
   return {mfa,google,audit,remember,security,challenge,verify,login};

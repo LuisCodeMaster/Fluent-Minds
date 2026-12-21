@@ -15,7 +15,7 @@ O site, a área do aluno e o painel do professor usam a mesma API e a mesma sess
 
 ### Serviços opcionais
 
-Configure as variáveis de `.env.example` apenas no servidor da API. Valide o envio SMTP antes de definir `FM_TEACHER_MFA=1`. O link de confirmação do professor vale dez minutos. Para Google, registre a origem HTTPS com `/` final como URI de retorno OAuth. E-mails já cadastrados com senha continuam usando senha. Para notificações, gere o par VAPID, configure também `VAPID_SUBJECT` e ative os avisos na agenda do aluno. O Azure Speech recebe o áudio apenas quando o aluno solicita análise; até 15 segundos por envio. A escola registra notas e a palavra para treino.
+Configure as variáveis de `.env.example` apenas no servidor da API. Valide o envio SMTP antes de definir `FM_TEACHER_MFA=1`. O link de confirmação do professor vale dez minutos. Para Google, registre a origem HTTPS com `/` final como URI de retorno OAuth. O login Google com o mesmo e-mail de um aluno já cadastrado entra na mesma conta e preserva progresso, XP e senha; se o cadastro por senha ainda não tinha sido confirmado, o vínculo invalida a senha antiga e o aluno pode criar outra por “Esqueci a senha”. Professor continua entrando pelo painel com senha e MFA. Para notificações, gere o par VAPID, configure também `VAPID_SUBJECT` e ative os avisos na agenda do aluno. O Azure Speech recebe o áudio apenas quando o aluno solicita análise; até 15 segundos por envio. A escola registra notas e a palavra para treino.
 
 ### Recuperação
 
