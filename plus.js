@@ -5,7 +5,7 @@ function practiceScreen(title){
 }
 async function studyLab(level=0){
   practiceScreen('Microaulas e simulados');
-  workspace.innerHTML=`<div class="feature">${penguin('study')}<small>60 módulos · 12 simulados</small><h3>Aprenda em pequenas etapas</h3>
+  workspace.innerHTML=`<div class="feature">${penguin('study')}<small>40 módulos · 8 simulados</small><h3>Aprenda em pequenas etapas</h3>
     <p>Assista, converse e faça uma prova de revisão. Os simulados são de prática e não certificam proficiência.</p>
     <div class="unit-selector"></div></div><div id="micro-grid" class="pulse-grid"></div>`;
   const grid=$('#micro-grid'),feature=$('#workspace .feature');
@@ -53,6 +53,7 @@ async function syncPending(){
   const pending=JSON.parse(localStorage.getItem(key)||'{}');
   for(const attempt of Object.values(pending)){
     if(pendingKey(student?.code)!==key)break;
+    if(attempt.exam>=fmCourse.catalog.length&&(attempt.exam<60||attempt.exam>=60+2*levelNames.length))continue;
     const grade=await practiceApi('grade',{...attempt,owner:student.code});
     const latest=JSON.parse(localStorage.getItem(key)||'{}');
     if(latest[attempt.exam]?.saved===attempt.saved)delete latest[attempt.exam];
@@ -183,7 +184,7 @@ async function leaguePanel(){
   const level=points>=200?'Ouro':points>=100?'Prata':'Bronze';
   const month=new Date().getMonth();
   const event=['Férias e viagens','Inglês no trabalho','Novas experiências','Retrospectiva'][Math.floor(month/3)];
-  const exam=[62,66,64,68][Math.floor(month/3)];
+  const exam=[62,66,64,61][Math.floor(month/3)];
   box.innerHTML=`<small>Liga semanal · ${level} · ${points} XP</small><p>Prata a partir de 100 XP · Ouro a partir de 200 XP</p>
     <h3>Temporada: ${event}</h3><p>Seu código: ${student.code}. Convide um colega para disputar o mesmo simulado. Vale a primeira tentativa em sete dias.</p>
     <form><label>Código do colega<input name="code" required maxlength="18"></label><button class="minor" type="submit">Desafiar</button></form>`;
@@ -198,7 +199,7 @@ async function leaguePanel(){
   box.insertAdjacentHTML('beforeend',speechHistory(result.speech));
 }
 const practiceApi=(op,data={})=>api('practice',{op,...data});
-const levelNames=['A1','A2','B1','B2','C1','C2'];
+const levelNames=[...new Set(fmCourse.catalog.map(unit=>unit.level))];
 const referrerCode=new URLSearchParams(location.search).get('ref');
 if(/^[a-f0-9]{18}$/.test(referrerCode))localStorage.fmReferral=referrerCode;
 window.addEventListener('DOMContentLoaded',()=>{

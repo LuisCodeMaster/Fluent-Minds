@@ -33,7 +33,7 @@ FLUENT MINDS — USO LOCAL NO WINDOWS
    pois ele contém o código do professor.
 
 6. Novos recursos do aluno
-   Em Meu progresso, “Trilha” abre seis módulos com três atividades por módulo.
+   Em Meu progresso, “Trilha” abre 40 módulos com três atividades por módulo.
    Cada resposta correta libera a próxima. As lições concluídas rendem XP uma
    única vez. O certificado de conclusão pode ser impresso ou salvo em PDF.
    “Conquistas” permite mudar o avatar e consultar medalhas, evolução e ranking.

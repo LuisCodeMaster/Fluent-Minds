@@ -1,4 +1,4 @@
-import {units,activities,normalize} from './course.mjs';
+import {units,activities,normalize,isCurrentExam} from './course.mjs';
 import './conversations.js';
 
 export const catalog=units.map(([level,title,read,listen],i)=>({
@@ -32,12 +32,12 @@ export function practice(db){
       return {};
     }
     if(d.op==='results')return {
-      scores:sql('SELECT exam,best FROM assessments WHERE user=?').all(user),speech:history(user),
-      matches:sql(`SELECT id,exam,host=? AS owner,a,b FROM duels WHERE (host=? OR guest=?) AND expires>?`).all(user,user,user,Date.now())
+      scores:sql('SELECT exam,best FROM assessments WHERE user=?').all(user).filter(r=>isCurrentExam(r.exam)),speech:history(user),
+      matches:sql(`SELECT id,exam,host=? AS owner,a,b FROM duels WHERE (host=? OR guest=?) AND expires>?`).all(user,user,user,Date.now()).filter(r=>isCurrentExam(r.exam))
     };
     if(d.owner!==undefined)check(sql('SELECT 1 FROM referrals WHERE user=? AND code=?').get(user,d.owner),'Entre na conta que iniciou a prova.');
     if(d.op==='duel'){
-      check(Number.isInteger(d.exam)&&d.exam>=60&&d.exam<72);
+      check(isCurrentExam(d.exam)&&d.exam>=60);
       sql('DELETE FROM duels WHERE expires<=?').run(Date.now());
       const other=sql('SELECT user FROM referrals WHERE code=? AND user<>?').get(d.code,user);
       check(other,'Código de colega inválido.');
@@ -46,7 +46,7 @@ export function practice(db){
       sql('INSERT INTO duels(host,guest,exam,expires) VALUES(?,?,?,?)').run(user,other.user,d.exam,Date.now()+604800000);
       return {};
     }
-    check(d.op==='grade'&&Number.isInteger(d.exam)&&d.exam>=0&&d.exam<72);
+    check(d.op==='grade'&&isCurrentExam(d.exam));
     const tasks=assessment(d.exam);
     check(Array.isArray(d.answers)&&d.answers.length===tasks.length&&d.answers.every(a=>typeof a==='string'&&a.trim()&&a.length<=500));
     const corrections=tasks.map((task,i)=>{

@@ -134,9 +134,9 @@ for(const choice of document.querySelectorAll('.choose-plan')){
 }
 $('#start-path').onclick=()=>openClub();
 const typesOfPractice=['Leitura','Escuta','Escrita'];
-function showPath(level=Math.min(5,Math.floor(club.next/30))){
+function showPath(level=Math.min(levelNames.length-1,Math.floor(club.next/30))){
   const done=club.steps.length, count=club.activities.length;
-  workspace.innerHTML=`<div class="feature"><small>Do A1 ao C2 · ${done}/${count}</small>
+  workspace.innerHTML=`<div class="feature"><small>Do A1 ao B2 · ${done}/${count}</small>
     <h3>${done===count?'Trilha concluída!':'Sua próxima lição'}</h3>
     <progress value="${done}" max="${count}"></progress></div><div class="units"></div>`;
   const head=$('.feature');
@@ -147,7 +147,7 @@ function showPath(level=Math.min(5,Math.floor(club.next/30))){
   const picker=document.createElement('div');
   picker.className='unit-selector';
   head.after(picker);
-  for(let n=0;n<6;n++)act(picker,club.activities[n*30].level,()=>showPath(n),n===level?'action':'minor');
+  for(let n=0;n<levelNames.length;n++)act(picker,club.activities[n*30].level,()=>showPath(n),n===level?'action':'minor');
   for(let i=level*30;i<(level+1)*30;i+=3){
     const unit=club.activities[i];
     const block=document.createElement('div');
@@ -207,7 +207,7 @@ function diplomaView(name,issued,code){
     <small>${code?'Trilha de prática de inglês':'Modelo · sem validade'}</small>
     <h2>Certificado de conclusão</h2><p>Certificamos que</p>
     <h3>${esc(name)}</h3>
-    <p>concluiu a trilha de prática de inglês da Fluent Minds, com exercícios de leitura, escuta e escrita sobre temas de A1 a C2.</p>
+    <p>concluiu a trilha de prática de inglês da Fluent Minds, com exercícios de leitura, escuta e escrita sobre temas de A1 a B2.</p>
     <div class="diploma-info"><span>Professor Luis</span>${icon('cap')}<span>${code?'Emitido em '+formatDate(issued):'Emissão após conclusão'}</span></div>
     ${code?`<p class="validation">Valide em ${esc(location.origin)} → Validar certificado<br><strong>${esc(code)}</strong></p>`:''}
     <small>Curso livre · Não atesta proficiência</small></div>`;
@@ -232,7 +232,7 @@ function awardsView({xp,bestStreak,completed,conversations,topics}){
     ['star','Primeiros pontos',xp,10,'XP'],['fire','Ritmo de estudo',bestStreak,3,'dias seguidos'],
     ['cards','Primeiro módulo',completed,3,'lições'],['chat','Voz ativa',conversations,1,'conversa de voz'],
     ['flight','Inglês na prática',topics,3,'aulas simuladas'],['trophy','Centenário',xp,100,'XP'],
-    ['level','Meia jornada',completed,90,'lições'],['cap','Trilha completa',completed,180,'lições'],
+    ['level','Meia jornada',completed,fmCourse.items.length/2,'lições'],['cap','Trilha completa',completed,fmCourse.items.length,'lições'],
     ...typesOfPractice.map((label,i)=>['star',label,club?.finished.filter(n=>n%3===i).length||0,10,'lições'])
   ];
   const count=goals.filter(([, ,value,target])=>value>=target).length;
@@ -327,7 +327,7 @@ function setupTour(){
       return;
     }
     page.innerHTML=`<div class="tour-status"><strong>A1 · Primeiros encontros</strong>
-      <span>${completed}/180 lições · ${xp} XP</span><progress value="${completed}" max="180" aria-label="Lições de exemplo"></progress></div>
+      <span>${completed}/${fmCourse.items.length} lições · ${xp} XP</span><progress value="${completed}" max="${fmCourse.items.length}" aria-label="Lições de exemplo"></progress></div>
       <h3>${passed?'Primeiro módulo concluído!':'Experimente a lição de escrita'}</h3>`;
     if(passed){
       page.insertAdjacentHTML('beforeend','<p>“I am a student.” Você ganhou 20 XP e a medalha Primeiro módulo nesta demonstração.</p>');

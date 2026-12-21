@@ -10,11 +10,11 @@ main .lesson-feature em{font-style:italic}
 .study-levels{margin-top:54px;text-align:left}
 .study-levels h3{margin:0;font-size:24px}
 .study-levels p{margin:8px 0 20px;color:var(--gray)}
-.study-levels>div{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.study-levels>div{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .study-levels a{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:16px;font-weight:650;background:var(--surface)}
 .study-levels a:hover{border-color:var(--blue);color:var(--blue)}
 .study-levels strong{background:var(--soft);color:var(--on-soft);padding:10px;border-radius:10px}
-@media(max-width:940px){.study-levels>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.study-levels>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.study-levels>div{grid-template-columns:1fr}}
 :root:not(.dark){
   --paper:#fbfaf7;

@@ -1,4 +1,4 @@
-import {activities,normalize} from './course.mjs';
+import {activities,normalize,units,isCurrentExam} from './course.mjs';
 
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
 const shift=(day,n)=>new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
@@ -142,7 +142,8 @@ export function academy(db) {
       bestStreak=Math.max(bestStreak,run);
       previous=date;
     }
-    const finished=events.filter(e=>/^step\d+$/.test(e.activity)).map(e=>Number(e.activity.slice(4)));
+    const steps=events.filter(e=>/^step\d+$/.test(e.activity)&&Number(e.activity.slice(4))<activities.length);
+    const finished=steps.map(e=>Number(e.activity.slice(4)));
     const next=activities.findIndex((_,index)=>!finished.includes(index));
     const monday=shift(now,-((new Date(now).getUTCDay()+6)%7));
     const goals=query('SELECT daily,weekly FROM goals WHERE user=?').get(id)||{daily:20,weekly:4};
@@ -155,9 +156,9 @@ export function academy(db) {
       calendar:Object.entries(days).filter(([day])=>day>=shift(now,-62)).map(([date,xp])=>({date,xp})),
       xp,streak,bestStreak,avatar:query('SELECT avatar FROM portraits WHERE user=?').get(id)?.avatar||0,
       week:Array.from({length:7},(_,i)=>{const date=shift(now,i-6);return {date,xp:days[date]||0};}),
-      steps:events.filter(e=>e.activity.startsWith('step')).map(e=>e.date),
-      voices:events.filter(e=>e.activity.startsWith('voice')).map(e=>e.activity),
-      review:query('SELECT step FROM attempts WHERE user=? AND review=1 ORDER BY step').all(id).map(r=>r.step)
+      steps:steps.map(e=>e.date),
+      voices:events.filter(e=>e.activity.startsWith('voice')&&Number(e.activity.slice(5))<units.length+3).map(e=>e.activity),
+      review:query('SELECT step FROM attempts WHERE user=? AND review=1 AND step<? ORDER BY step').all(id,activities.length).map(r=>r.step)
     };
   }
   function summary(id) {
@@ -214,8 +215,8 @@ export function academy(db) {
       automaticPix:!!process.env.MP_ACCESS_TOKEN,renewals:query('SELECT * FROM renewals').all(),
       students:query('SELECT id,name,email,progress FROM students ORDER BY name').all().map(s=>({
         ...s,progress:JSON.parse(s.progress),...score(s.id),plan:enrollment(s.id),tasks:tasks(s.id),
-        scores:query('SELECT exam,best FROM assessments WHERE user=? ORDER BY exam').all(s.id),
-        errors:query('SELECT step,mistakes FROM attempts WHERE user=? AND mistakes>0 ORDER BY review DESC,mistakes DESC LIMIT 5').all(s.id).map(e=>({...e,title:activities[e.step]?.title})),
+        scores:query('SELECT exam,best FROM assessments WHERE user=? ORDER BY exam').all(s.id).filter(r=>isCurrentExam(r.exam)),
+        errors:query('SELECT step,mistakes FROM attempts WHERE user=? AND mistakes>0 AND step<? ORDER BY review DESC,mistakes DESC LIMIT 5').all(s.id,activities.length).map(e=>({...e,title:activities[e.step]?.title})),
         speech:query('SELECT day,accuracy,fluency,word FROM speechLog WHERE user=? ORDER BY rowid DESC LIMIT 10').all(s.id)
       })),
       classes:query('SELECT c.*,j.topic,j.plan FROM classes c LEFT JOIN journals j ON j.lesson=c.id ORDER BY slot').all(),
@@ -261,7 +262,7 @@ export function academy(db) {
       check(item,'Aula indisponível.');
       const correct=normalize(field(data.answer,300))===normalize(item.solution);
       return {correct,earned:correct&&reward(user,'extra'+item.id,15)?15:0,state:learner(user)};
-    }else if(op==='voice') reward(user,'voice'+number(data.scene,0,62),15);
+    }else if(op==='voice') reward(user,'voice'+number(data.scene,0,units.length+2),15);
     else if(op==='avatar') query('INSERT OR REPLACE INTO portraits VALUES(?,?)').run(user,number(data.avatar,0,7));
     else if(op==='submit') {
       const id=number(data.id,1,1e9);

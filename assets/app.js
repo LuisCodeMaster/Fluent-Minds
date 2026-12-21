@@ -762,6 +762,13 @@
         explanation: "Perguntas no presente simples com you usam Do."
       },
       {
+        level: "A1",
+        prompt: "My parents ___ at home now.",
+        options: ["is", "are", "am", "be"],
+        answer: 1,
+        explanation: "My parents é plural, então usamos are."
+      },
+      {
         level: "A2",
         prompt: "We ___ to the beach last weekend.",
         options: ["go", "went", "have gone", "going"],
@@ -788,6 +795,13 @@
         options: ["rains", "will rain", "rained", "raining"],
         answer: 0,
         explanation: "First conditional: if + presente simples, will + verbo."
+      },
+      {
+        level: "A2",
+        prompt: "We ___ to the beach last Sunday.",
+        options: ["go", "going", "gone", "went"],
+        answer: 3,
+        explanation: "Last Sunday indica passado. O passado simples de go é went."
       },
       {
         level: "B1",
@@ -818,6 +832,13 @@
         explanation: "Mustn't expressa proibição. Don't have to e needn't indicam ausência de obrigação."
       },
       {
+        level: "B1",
+        prompt: "I have lived here ___ 2020.",
+        options: ["since", "for", "during", "ago"],
+        answer: 0,
+        explanation: "Since marca o início de um período que continua no presente."
+      },
+      {
         level: "B2",
         prompt: "By the time we arrived, the film ___.",
         options: ["started", "has started", "had started", "was starting"],
@@ -846,32 +867,11 @@
         explanation: "Despite é seguido de gerúndio: despite studying."
       },
       {
-        level: "C1",
-        prompt: "Had I known about the delay, I ___ differently.",
-        options: ["would act", "would have acted", "had acted", "will act"],
-        answer: 1,
-        explanation: "Third conditional invertido: Had I known..., I would have acted..."
-      },
-      {
-        level: "C1",
-        prompt: "The proposal is still ___ discussion.",
-        options: ["in", "on", "under", "at"],
+        level: "B2",
+        prompt: "If we had left earlier, we ___ the train.",
+        options: ["catch", "will catch", "would have caught", "are catching"],
         answer: 2,
-        explanation: "A expressão correta é under discussion."
-      },
-      {
-        level: "C1",
-        prompt: "She's not used to ___ so early.",
-        options: ["get up", "getting up", "got up", "have got up"],
-        answer: 1,
-        explanation: "Be used to + gerúndio: she's not used to getting up so early."
-      },
-      {
-        level: "C1",
-        prompt: "No sooner ___ the door than the phone rang.",
-        options: ["I had opened", "had I opened", "I opened", "did I open"],
-        answer: 1,
-        explanation: "Com no sooner no início da frase, há inversão: No sooner had I opened the door than..."
+        explanation: "Para imaginar um resultado diferente no passado, use would have + particípio."
       }
     ];
 
@@ -912,18 +912,9 @@
         next:
           "Escolha um tema e defenda sua opinião por um minuto. Use “On the other hand…” para apresentar um contraponto.",
       },
-      C1: {
-        title: "Avançado",
-        summary:
-          "Você domina estruturas avançadas e se comunica com fluência em contextos profissionais e acadêmicos.",
-        meaning:
-          "Seu inglês já é espontâneo. O refinamento está em nuance, registro, sotaque e precisão em temas especializados.",
-        next:
-          "Resuma uma notícia em inglês duas vezes: primeiro para um amigo, depois para uma reunião. Observe como muda o grau de formalidade.",
-      }
     };
 
-    var testLevelKeys = ["A1", "A2", "B1", "B2", "C1"];
+    var testLevelKeys = Object.keys(testLevels);
     var testIntro = document.getElementById("testIntro");
     var testQuiz = document.getElementById("testQuiz");
     var testResult = document.getElementById("testResult");
@@ -1044,7 +1035,7 @@
       resultSummary.textContent =
         data.summary +
         (score >= 19
-          ? " Você chegou ao topo do teste; na conversa confirmamos se o C2 já está confortável."
+          ? " Você chegou ao topo do teste. Na aula, pratique como defender suas ideias em inglês."
           : "");
       resultScore.textContent =
         score +

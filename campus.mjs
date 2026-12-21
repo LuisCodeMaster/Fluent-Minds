@@ -53,8 +53,8 @@ export function campus(db){
   }
   function record(user){
     return {
-      practice:sql('SELECT * FROM practice WHERE user=?').all(user),
-      exams:sql('SELECT * FROM exams WHERE user=?').all(user),
+      practice:sql('SELECT * FROM practice WHERE user=? AND num<?').all(user,words.length*4),
+      exams:sql('SELECT * FROM exams WHERE user=? AND unit<?').all(user,globalThis.fmVocabulary.length),
       report:sql('SELECT * FROM scores WHERE user=?').get(user),
       certificate:sql('SELECT code,issued FROM diplomas WHERE user=?').get(user),
       classes:sql('SELECT c.*,m.url FROM classes c LEFT JOIN meeting m ON c.id=m.lesson WHERE c.user=? ORDER BY c.slot DESC').all(user),
@@ -130,7 +130,7 @@ export function campus(db){
         return {correct,due};
       }
       if(op==='exam'){
-        const unit=integer(d.unit,0,5);
+        const unit=integer(d.unit,0,globalThis.fmVocabulary.length-1);
         check(Array.isArray(d.answers)&&d.answers.length===12);
         const wrong=d.answers.map((answer,index)=>normalize(text(answer,200))===normalize(words[unit*12+index][0])?-1:index).filter(n=>n>=0);
         const score=12-wrong.length;
@@ -139,7 +139,8 @@ export function campus(db){
         return {score,wrong};
       }
       if(op==='issue'){
-        check(sql("SELECT count(*) n FROM rewards WHERE user=? AND activity LIKE 'step%'").get(user).n===activities.length,'Conclua a trilha primeiro.');
+        const completed=new Set(sql("SELECT activity FROM rewards WHERE user=? AND activity LIKE 'step%'").all(user).map(r=>r.activity));
+        check(activities.every((_,i)=>completed.has('step'+i)),'Conclua a trilha primeiro.');
         sql('INSERT OR IGNORE INTO diplomas VALUES(?,?,?)').run(user,randomBytes(10).toString('hex').toUpperCase(),date());
         return record(user);
       }

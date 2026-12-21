@@ -2,7 +2,7 @@ document.documentElement.classList.add('js');
 const staticSchool=location.hostname.endsWith('.github.io')||location.protocol==='file:';
 
 function testLevelForScore(score) {
-  return ['A1','A2','B1','B2','C1'][Math.max(0,Math.ceil(score/4)-1)];
+  return ['A1','A2','B1','B2'][Math.min(3,Math.max(0,Math.ceil(score/5)-1))];
 }
 
 async function schoolRequest(action, data={}) {

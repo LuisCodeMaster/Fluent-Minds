@@ -61,9 +61,9 @@ test('Course order, review, unique XP, weekly scores and old progress',()=>{
     assert.equal(a('step',{step,answer}).earned,0);
   }
   const result=a('home');
-  assert.equal(result.steps.length,180);
+  assert.equal(result.steps.length,120);
   assert.equal(result.streak,1);
-  assert.equal(result.rank[0].points,3600);
+  assert.equal(result.rank[0].points,2400);
   assert.equal(b('home').steps.length,0);
 });
 test('Migration, missions and teacher resources preserve ownership and unique rewards',()=>{

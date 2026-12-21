@@ -31,22 +31,5 @@ const vocabularyUnits=[
   ['assess','avaliar','We need to assess the risks.'],['whereas','ao passo que','I prefer tea, whereas she likes coffee.'],
   ['reliable','confiável','We need a reliable source.'],['therefore','portanto','The data is incomplete and therefore unreliable.']
  ]],
- ['C1','Precisão e ênfase','Após advérbios negativos no início da oração, inverta a ordem do auxiliar e do sujeito: “Rarely have I seen…”',[
-  ['rarely','raramente','Rarely have I seen such dedication.'],['seldom','poucas vezes','Seldom do we question the premise.'],
-  ['compelling','convincente','She offered a compelling argument.'],['wary','cauteloso','Be wary of simple solutions.'],
-  ['underlying','subjacente','We examined the underlying assumptions.'],['dismiss','descartar','Do not dismiss that possibility.'],
-  ['insight','percepção','The interview provided valuable insight.'],['reluctant','relutante','The team was reluctant to agree.'],
-  ['ambiguous','ambíguo','The statement was deliberately ambiguous.'],['flaw','falha','We identified a fundamental flaw.'],
-  ['accountable','responsável pelos atos','Leaders must be held accountable.'],['ultimately','em última análise','The choice is ultimately yours.']
- ]],
- ['C2','Subtexto e estilo','“No sooner had…” + “than” enfatiza a sequência imediata entre dois eventos no passado. Observe a inversão do auxiliar.',[
-  ['verdict','veredito','No sooner had the verdict been announced than protests erupted.'],
-  ['lukewarm','morno ou pouco entusiasmado','The play received a lukewarm response.'],
-  ['aversion','aversão','His aversion to conflict was evident.'],['understatement','atenuação expressiva','Calling it a setback was an understatement.'],
-  ['inertia','inércia','Institutional inertia undermined the reform.'],['nuance','sutileza','The translation lost a crucial nuance.'],
-  ['concede','admitir com ressalvas','I must concede that she has a point.'],['elusive','difícil de alcançar','Consensus remained elusive.'],
-  ['unwarranted','injustificado','Their optimism proved unwarranted.'],['scrutiny','análise minuciosa','The evidence stood up to scrutiny.'],
-  ['misleading','enganoso','The headline was profoundly misleading.'],['ostensibly','aparentemente','The policy was ostensibly neutral.']
- ]]
 ];
 globalThis.fmVocabulary=vocabularyUnits;

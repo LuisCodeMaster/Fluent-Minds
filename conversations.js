@@ -38,24 +38,4 @@ What would you do differently next time?|What do you regret about setting out in
 How did sales perform in the second quarter?|How would you describe the demand curve?
 How do the proposals differ?|Which of the two options offers better value?
 Did you fix your own computer?|What work have you arranged for tomorrow?
-Can I join the discussion when I arrive?|How far will you have got by June?
-Did the critic reject the proposal entirely?|Can we draw a firm conclusion from these results?
-Could we publish preliminary figures today?|Was the opposition unprecedented?
-Does the study settle the question?|How should we interpret these findings?
-Why didn't the prototype go into production?|Was the transition worth the effort?
-What did the panel require of bidders?|Can a member skip the meeting?
-What saved the library from closure?|How important was our support?
-What allegations have been made against the director?|How would you report the claim without endorsing it?
-Did her response tackle the root of the problem?|Where do their concerns come from?
-What surprised you most about the ruling?|Which aspect of the announcement caused the controversy?
-How might the move backfire politically?|What unintended consequence worries you?
-How effective is the committee at implementing its recommendations?|Was the audience at least moderately enthusiastic?
-Was the planning process efficient?|What was the committee particularly good at?
-Was the assignment really as minor as the memo suggested?|Was it easy to obtain their consent?
-What did the editor make of the book?|How much did his silence convey?
-How might you decline this proposal diplomatically?|Can you give us a stronger guarantee?
-What compromise secured unanimous agreement?|What did the negotiators sacrifice to reach consensus?
-How soon after the speech did someone challenge the proposal?|Did the agreement hold for long?
-Does the report offer a practical way forward?|How does the evidence affect our view of the ruling?
-How did the chair draw attention to the missed deadlines?|Was leaving that detail out an oversight?
-Did the policy cause the economic recovery?|Why can't we infer cause and effect from this relationship?`.split('\n').map(line=>line.split('|'));
+Can I join the discussion when I arrive?|How far will you have got by June?`.split('\n').map(line=>line.split('|'));

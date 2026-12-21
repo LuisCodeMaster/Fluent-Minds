@@ -53,7 +53,7 @@ test('Provas: catálogo público sem gabarito, correção, XP único e primeiro 
   assert.equal((await a('start')).student.invites,1);
   const data=JSON.parse(readFileSync('assets/catalog.js','utf8').split('=').slice(1).join('=').trim().slice(0,-1));
   assert.deepEqual(data.catalog,catalog);
-  assert.equal(data.items.length,180);
+  assert.equal(data.items.length,120);
   assert.ok(data.items.every(q=>!('answer' in q)&&!('hint' in q)));
   const words=JSON.parse(readFileSync('assets/practice-words.json'));
   const dict=JSON.parse(readFileSync('assets/dictionary.json'));
@@ -64,7 +64,8 @@ test('Provas: catálogo público sem gabarito, correção, XP único e primeiro 
   await assert.rejects(b('practice',{...answer(0),owner:alice.code}));
   await assert.rejects(a('practice',{op:'grade',exam:0,answers:[]}));
   await b('practice',{op:'grade',exam:60,answers:Array(15).fill('incorrect')});
-  for(let exam=0;exam<72;exam++){
+  for(let exam=0;exam<68;exam++){
+    if(exam>=40&&exam<60)continue;
     const grade=await a('practice',answer(exam));
     assert.equal(grade.score,exam<60?3:15);
     assert.equal(grade.earned,exam<60?5:30);
@@ -73,6 +74,30 @@ test('Provas: catálogo público sem gabarito, correção, XP único e primeiro 
   await b('practice',answer(60));
   const {matches:[match]}=await a('practice',{op:'results'});
   assert.deepEqual([match.a,match.b],[15,0]);
+});
+test('A1–B2: mantém XP anterior sem incluir módulos retirados na trilha, nos simulados ou no certificado',async t=>{
+  const {db,device}=setup(t);
+  const a=device();
+  await a('register',details);
+  db.exec(`INSERT INTO rewards VALUES(1,'step120','2026-01-01',20);
+    INSERT INTO attempts VALUES(1,120,1,1);
+    INSERT INTO assessments VALUES(1,40,3),(1,68,15),(1,67,12);
+    INSERT INTO practice VALUES(1,192,1,'2026-01-01')`);
+  const state=await a('academy',{op:'home'});
+  assert.equal(state.xp,20);
+  assert.deepEqual(state.review,[]);
+  assert.deepEqual(state.finished,[]);
+  assert.deepEqual([...new Set(state.activities.map(q=>q.level))],['A1','A2','B1','B2']);
+  assert.deepEqual((await a('practice',{op:'results'})).scores.map(r=>r.exam),[67]);
+  assert.deepEqual((await a('campus',{op:'record'})).practice,[]);
+  await assert.rejects(a('academy',{op:'voice',scene:43}));
+  await assert.rejects(a('campus',{op:'exam',unit:4,answers:Array(12).fill('test')}),{cause:'input'});
+  for(const exam of [40,59,68,71])await assert.rejects(a('practice',{op:'grade',exam,answers:[]}));
+  const add=db.prepare("INSERT INTO rewards VALUES(1,?,'2026-01-01',20)");
+  for(let i=0;i<119;i++)add.run('step'+i);
+  await assert.rejects(a('campus',{op:'issue'}));
+  add.run('step119');
+  assert.ok((await a('campus',{op:'issue'})).certificate.code);
 });
 test('Diário da aula: só o professor publica e só o aluno da turma recebe',async t=>{
   const {device}=setup(t);
@@ -94,7 +119,7 @@ test('Recuperação: preserva progresso, invalida sessões e recusa arquivo corr
   const {db,device}=setup(t);
   const student=device();
   await student('register',details);
-  await student('academy',{op:'voice',scene:62});
+  await student('academy',{op:'voice',scene:42});
   const dir=mkdtempSync(join(tmpdir(),'fm-recovery-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const src=join(dir,'backup.sqlite'),dst=join(dir,'new.sqlite');

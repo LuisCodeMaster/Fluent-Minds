@@ -1,4 +1,4 @@
-const cacheName='fm-public-v14';
+const cacheName='fm-public-v15';
 const base=new URL(self.registration.scope);
 const local=path=>new URL(path.slice(1),base).href;
 const assets=['/','/site.js','/school.js','/academy.js','/staff.js','/qrcode.js','/voice.js','/portal.js','/office.js','/learn.js','/words.js','/style.css','/school.css','/academy.css','/portal.css','/home.css','/Image/aluna.jpg','/Image/fluent.svg','/Image/1.jpg','/Image/oliver.svg','/jakarta.woff2','/media/icon.png','/media/hello.mp3'];
@@ -13,13 +13,13 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).th
   cache.addAll(assets.map(path=>new Request(local(path),{cache:'reload'})))
 )));
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([
-  ...Array.from({length:13},(_,i)=>caches.delete('fm-public-v'+(i+1))), self.clients.claim()
+  ...Array.from({length:14},(_,i)=>caches.delete('fm-public-v'+(i+1))), self.clients.claim()
 ])));
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url);
   if(event.request.method!=='GET'||url.origin!==location.origin||!url.pathname.startsWith(base.pathname))return;
   const path='/'+url.pathname.slice(base.pathname.length);
-  if(/^\/media\/lessons\/\d+\.mp4$/.test(path)){
+  if(/^\/media\/lessons\/(?:[0-9]|[1-3][0-9])\.mp4$/.test(path)){
     event.respondWith((async()=>{
       const saved=await (await caches.open('fm-lessons-v1')).match(url.href);
       if(!saved)return fetch(event.request);

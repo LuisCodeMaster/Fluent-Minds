@@ -70,14 +70,14 @@ test('Books, exams, shop, groups, chats, certificate and reconciliation',async()
   await assert.rejects(student('grade',{grade:90,note:'test'}));
   await assert.rejects(student('issue'));
   await assert.rejects(student('shop',{item:0}));
-  for(let num=0;num<288;num++){
+  for(let num=0;num<192;num++){
     const answer=globalThis.fmVocabulary.flatMap(u=>u[3])[Math.floor(num/4)][num%4===0?1:0];
     assert.ok((await student('drill',{num,answer})).correct);
   }
   const answers=globalThis.fmVocabulary[0][3].map(w=>w[0]);
   assert.equal((await student('exam',{unit:0,answers})).score,12);
-  assert.equal((await student('shop',{item:0})).balance,586);
-  assert.equal((await student('shop',{item:0})).balance,586);
+  assert.equal((await student('shop',{item:0})).balance,394);
+  assert.equal((await student('shop',{item:0})).balance,394);
   await student('chat',{body:'Hello'});
   assert.equal((await b('campus',{op:'chat',user:1})).length,0);
   assert.equal((await teacher('chat',{user:1})).length,1);

@@ -41,7 +41,7 @@ function library(){
   workspace.innerHTML=`<div class="box"><small>Videoaula · ${level}</small><h3>${title}</h3>
     <video controls preload="metadata" playsinline src="media/${level}.mp4"></video>
     <p>${tip}</p><a class="action" href="media/${level}.pdf" download>Baixar apostila PDF</a></div>
-    <div class="box"><h3>Dicionário interativo</h3><p>Pesquise nos seis níveis ou revise os termos da aula.</p><input type="search" id="dictionary" aria-label="Procurar palavra" placeholder="Em inglês ou português"><div id="terms"></div></div>`;
+    <div class="box"><h3>Dicionário interativo</h3><p>Pesquise nos quatro níveis ou revise os termos da aula.</p><input type="search" id="dictionary" aria-label="Procurar palavra" placeholder="Em inglês ou português"><div id="terms"></div></div>`;
   unitSelector(library);
   act($('#workspace .box'),'Microaulas e simulados',()=>studyLab(unitIndex),'minor');
   act($('#workspace .box'),'Dicionário ampliado',()=>wordLab(),'minor');
@@ -65,7 +65,7 @@ function drills(){
   const [level,title]=vocabularyUnits[unitIndex];
   const due=learning.practice.filter(p=>p.due<=dateBR()).map(p=>p.num);
   const exam=learning.exams.find(e=>e.unit===unitIndex);
-  workspace.innerHTML=`<div class="feature"><small>288 exercícios · 6 módulos</small>
+  workspace.innerHTML=`<div class="feature"><small>192 exercícios · 4 módulos</small>
     <h3>${level} · ${title}</h3><p>Acertou? A palavra volta em 1, 3, 7, 14 ou 30 dias. Erros entram na revisão de hoje.</p></div>
     <div class="units"></div><div class="box" id="exam"><h3>Prova de vocabulário · ${level}</h3>
     <p>12 questões · Meta: 9 acertos. ${exam?'Melhor nota: '+exam.score+'/12.':''}</p></div>`;
@@ -203,7 +203,7 @@ function tutor(){
     tutorVoice(form);
     form.elements.mode.onchange=()=>{history.length=0;log.replaceChildren();};
     bindForm(form,async({question,mode})=>{
-      const prompt=`You are Oliver, the FluentMinds penguin mascot and a friendly English tutor for a Brazilian learner. Mode: ${mode}. For conversation, answer in English and ask a follow-up question. Otherwise respond in Brazilian Portuguese with examples in English. In corrections give an improved version and explain mistakes. For pronunciation give stress and sound tips from written words, never claim to hear audio. Learning context: ${next.level}, ${next.title}, ${due} words due, ${club.review.length} errors. Keep responses brief.`;
+      const prompt=`You are Oliver, the FluentMinds penguin mascot and a friendly English tutor for a Brazilian learner. Mode: ${mode}. For conversation, answer in English and ask a follow-up question. Otherwise respond in Brazilian Portuguese with examples in English. In corrections give an improved version and explain mistakes. For pronunciation give stress and sound tips from written words, never claim to hear audio. Learning context: ${next.level}, ${next.title}, ${due} words due, ${club.review.length} errors. Stay within A1 through B2 and adapt examples to the learner. Keep responses brief.`;
       const ask=document.createElement('div'),reply=document.createElement('div');
       ask.className='mine';ask.textContent=question;reply.textContent='Pensando…';log.append(ask,reply);
       log.scrollTop=log.scrollHeight;

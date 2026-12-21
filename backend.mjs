@@ -5,6 +5,7 @@ import {campus} from './campus.mjs';
 import {pixGateway} from './pix.mjs';
 import {accounts} from './accounts.mjs';
 import {practice} from './practice.mjs';
+import {activities} from './course.mjs';
 import {pushConfig,subscribe,assessSpeech} from './services.mjs';
 
 const limits=new Map();
@@ -53,7 +54,7 @@ const dashboard = () => ({
   metrics:query("SELECT event,sum(n) n FROM metrics WHERE day>=date('now','-3 hours','-29 days') GROUP BY event").all(),
   growth:query(`SELECT substr(day,1,7) month,sum(n) n FROM metrics WHERE event='register' GROUP BY month ORDER BY month DESC LIMIT 6`).all().reverse(),
   forecast:query('SELECT plan,discount FROM enrollment WHERE active=1').all().reduce((sum,p)=>sum+Math.round(p.plan*1500*(100-p.discount)/100),0),
-  attention:query(`SELECT s.name,s.id,count(*) n FROM attempts a JOIN students s ON s.id=a.user WHERE a.review=1 GROUP BY s.id ORDER BY n DESC LIMIT 8`).all(),
+  attention:query(`SELECT s.name,s.id,count(*) n FROM attempts a JOIN students s ON s.id=a.user WHERE a.review=1 AND a.step<? GROUP BY s.id ORDER BY n DESC LIMIT 8`).all(activities.length),
   ...query(`SELECT coalesce(sum(CASE WHEN substr(coalesce(p.day,b.due),1,7)=strftime('%Y-%m','now','-3 hours') THEN b.cents ELSE 0 END),0) month,
     coalesce(sum(b.cents),0) year FROM billing b LEFT JOIN payments p ON b.id=p.bill
     WHERE b.paid=1 AND substr(coalesce(p.day,b.due),1,4)=strftime('%Y','now','-3 hours')`).get(),

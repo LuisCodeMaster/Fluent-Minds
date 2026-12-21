@@ -127,7 +127,7 @@ const dateBR=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'})
 const formatDate=date=>date.split('-').reverse().join('/');
 $('#today').textContent=formatDate(dateBR());
 function levelName(score) {
-  return score<4?'Iniciante (A1)':score<7?'Básico (A2)':score<10?'Intermediário (B1)':'Intermediário superior (B2 ou mais)';
+  return score<4?'Iniciante (A1)':score<7?'Básico (A2)':score<10?'Intermediário (B1)':'Intermediário superior (B2)';
 }
 function placementSummary(p){
   if('level20' in p)return `${testLevelForScore(p.level20)} · ${p.level20}/20`;

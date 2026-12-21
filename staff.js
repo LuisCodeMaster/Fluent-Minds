@@ -67,10 +67,10 @@ function studentDetail(s){
       <p>Teste: ${placementSummary(p)}</p>
       <p>Present Perfect: ${'perfect' in p?p.perfect+'/5':'pendente'}</p>
       <p>Trilha: ${s.steps.length}/${s.total} · ${s.review.length} para revisar</p>
-      ${typesOfPractice.map((label,i)=>`<p>${label}: ${s.finished.filter(n=>n%3===i).length}/60</p>`).join('')}
+      ${typesOfPractice.map((label,i)=>`<p>${label}: ${s.finished.filter(n=>n%3===i).length}/${s.total/3}</p>`).join('')}
       <p>Conversas: ${s.voices.length}/${scenes.length} · Presenças: ${history.filter(c=>c.attendance==='Presente').length}/${history.length}</p></div></div>
     <div class="box"><h3>Foco da próxima aula</h3>${s.errors.map(e=>`<p>${esc(e.title)} · ${typesOfPractice[e.step%3]} · ${e.mistakes} erro(s)</p>`).join('')||'Nenhum erro registrado na trilha.'}
-    ${s.scores.length?`<details><summary>Provas e simulados · ${s.scores.length} de 72</summary>
+    ${s.scores.length?`<details><summary>Provas e simulados · ${s.scores.length} de ${fmCourse.catalog.length+levelNames.length*2}</summary>
       ${s.scores.map(r=>`<p>${esc(examName(r.exam))} · ${r.best}/${r.exam<60?3:15} ${r.best<(r.exam<60?3:12)?'· Revisar':''}</p>`).join('')}</details>`:''}
     ${speechHistory(s.speech)}${classes.filter(c=>c.topic||c.plan).map(journalMarkup).join('')}</div>
     <div class="box"><h3>Escrita básica</h3>${tasks.map((prompt,i)=>`<p><strong>${esc(prompt)}</strong><br>${esc(p['task'+i]||'Pendente')}</p>`).join('')}</div>`;

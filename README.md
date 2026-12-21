@@ -4,7 +4,7 @@ O site, a área do aluno e o painel do professor usam a mesma API e a mesma sess
 
 ## Fluent Minds 2.0
 
-- Em **Trilha → Vídeos, provas e simulados**, há 60 microaulas de 24 segundos, duas trocas de fala por unidade, 60 revisões com três questões e dois simulados por nível. As avaliações reutilizam as atividades da trilha, sem certificação de proficiência. A primeira aprovação com pelo menos 80% concede XP.
+- Em **Trilha → Vídeos, provas e simulados**, há 40 microaulas de 24 segundos, duas trocas de fala por unidade, 40 revisões com três questões e dois simulados por nível. As avaliações reutilizam as atividades da trilha, sem certificação de proficiência. A primeira aprovação com pelo menos 80% concede XP.
 - **Oficina de palavras**: 1.200 questões de tradução com progresso local e dicionário FreeDict de 9.834 entradas. Consulte `assets/freedict-license.txt`. A seleção prioriza palavras frequentes (lista de referência: https://github.com/oprogramador/most-common-words-by-language). Traduções automáticas de exercícios podem ter mais de um sentido; revise o vocabulário antes de usá-lo em avaliações formais.
 - Baixe cada microaula com a voz escolhida antes de ficar offline. A última tentativa pendente de cada prova fica no navegador até a sincronização com a mesma conta. No GitHub Pages, a prática é livre, sem conta ou nota; reservas e matrículas seguem pelo WhatsApp.
 - **Conquistas** mostra ligas semanais e desafios de sete dias. Compartilhe o código em **Indicar um amigo**. Em **Dispositivos e segurança**, encerre outras sessões.
@@ -35,14 +35,14 @@ Na primeira utilização, clique em **Painel do professor** no rodapé. Use o c�
 
 ## Fluxos
 
-- `index.html`: site, simulações, treino de fala, materiais de A1 a C2, planos, agenda e painéis.
-- `teste.html`: 20 questões, resultado de A1 a C1, revisão e material do nível indicado. O treino adicional de 12 questões serve para revisar temas. Resultados antigos continuam acessíveis.
+- `index.html`: site, simulações, treino de fala, materiais de A1 a B2, planos, agenda e painéis.
+- `teste.html`: 20 questões, resultado de A1 a B2, revisão e material do nível indicado. O treino adicional de 12 questões serve para revisar temas. Resultados antigos continuam acessíveis.
 - `aulas.html`: Present Perfect, flashcards, áudio, impressão, quiz de cinco perguntas e vagas reais da agenda.
 - Se entrar na conta antes de praticar, a pontuação final é salva e fica disponível ao professor. As respostas individuais dessas duas páginas ficam no navegador. O XP é concedido uma vez por atividade.
-- São 60 módulos de três atividades (leitura, escuta e escrita), com 30 atividades por nível de A1 a C2. O progresso da trilha anterior é migrado ao abrir o banco. Certificados existentes continuam disponíveis em Boletim.
+- São 40 módulos de três atividades (leitura, escuta e escrita), com 30 atividades por nível de A1 a B2. O progresso da trilha anterior é migrado ao abrir o banco. Certificados existentes continuam disponíveis em Boletim.
 - Em Conquistas, ajuste as metas, resgate bônus e escolha acessórios do Oliver. O calendário mostra os dias de prática e as aulas. Bônus não contam para alcançar a próxima meta.
 - Em Tarefas, o professor publica uma aula com exercício corrigido por resposta exata ou envia tarefas individuais. Aulas publicadas aparecem em Agenda e tarefas.
-- Em Conversação e nos ditados, escolha sotaque e velocidade. Os quatro pacotes de 288 trechos foram sintetizados com Kokoro-82M v1.0. O pacote de cada voz é carregado no primeiro uso. Textos novos do tutor usam a síntese do navegador. Após a primeira visita online e a instalação do service worker, use Recursos gratuitos → Praticar offline para revisar 72 termos sem registrar XP.
+- Em Conversação e nos ditados, escolha sotaque e velocidade. Os quatro pacotes de 288 trechos foram sintetizados com Kokoro-82M v1.0. O pacote de cada voz é carregado no primeiro uso. Textos novos do tutor usam a síntese do navegador. Após a primeira visita online e a instalação do service worker, use Recursos gratuitos → Praticar offline para revisar 48 termos sem registrar XP.
 
 ## Cobranças e lembretes
 
